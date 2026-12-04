@@ -11,6 +11,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<GamingTable> GamingTables => Set<GamingTable>();
     public DbSet<Game> Games => Set<Game>();
     public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<BookingPlayer> BookingPlayers => Set<BookingPlayer>();
     public DbSet<WeeklyOpeningHours> WeeklyOpeningHours => Set<WeeklyOpeningHours>();
     public DbSet<ClosingBreak> ClosingBreaks => Set<ClosingBreak>();
     public DbSet<SpecialDay> SpecialDays => Set<SpecialDay>();
@@ -52,10 +53,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             e.HasData(new BookingSettings());
         });
 
+        builder.Entity<BookingPlayer>().HasIndex(p => new { p.BookingId, p.Position }).IsUnique();
+
         builder.Entity<Booking>(e =>
         {
             // Bookings are history: deleting a table, game or user must not silently delete them.
             e.HasOne(x => x.GamingTable).WithMany(t => t.Bookings).HasForeignKey(x => x.GamingTableId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.PlayerNames).WithOne().HasForeignKey(p => p.BookingId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Game).WithMany().HasForeignKey(x => x.GameId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
 

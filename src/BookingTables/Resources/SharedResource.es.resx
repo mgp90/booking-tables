@@ -366,4 +366,49 @@
   <data name="Forest" xml:space="preserve"><value>Bosque</value></data>
   <data name="Ocean" xml:space="preserve"><value>Océano</value></data>
   <data name="Sunset" xml:space="preserve"><value>Atardecer</value></data>
+  <data name="Add your name to your profile before booking." xml:space="preserve"><value>Añade tu nombre a tu perfil antes de reservar.</value></data>
+  <data name="Enter the name of each player." xml:space="preserve"><value>Escribe el nombre de cada jugador.</value></data>
+  <data name="Player names can have at most {0} characters." xml:space="preserve"><value>Los nombres de los jugadores pueden tener como máximo {0} caracteres.</value></data>
+  <data name="Your name" xml:space="preserve"><value>Tu nombre</value></data>
+  <data name="Before booking, add your name to your profile. The shop sees it on your bookings." xml:space="preserve"><value>Antes de reservar, añade tu nombre a tu perfil. La tienda lo ve en tus reservas.</value></data>
+  <data name="Go to my profile" xml:space="preserve"><value>Ir a mi perfil</value></data>
+  <data name="Who's playing?" xml:space="preserve"><value>¿Quién juega?</value></data>
+  <data name="Player {0}" xml:space="preserve"><value>Jugador {0}</value></data>
+  <data name="Player 1 is you, with the name on your profile." xml:space="preserve"><value>El jugador 1 eres tú, con el nombre de tu perfil.</value></data>
+  <data name="The shop sees this name on your bookings, as the first player." xml:space="preserve"><value>La tienda ve este nombre en tus reservas, como primer jugador.</value></data>
+  <data name="Error: your name could not be saved." xml:space="preserve"><value>Error: no se pudo guardar tu nombre.</value></data>
+  <data name="Reservations" xml:space="preserve"><value>Reservas</value></data>
+  <data name="Which reservations to show" xml:space="preserve"><value>Qué reservas mostrar</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>Mañana</value></data>
+  <data name="Pick a date" xml:space="preserve"><value>Elegir fecha</value></data>
+  <data name="{0} reservation(s)" xml:space="preserve"><value>{0} reserva(s)</value></data>
+  <data name="No reservations for these days." xml:space="preserve"><value>No hay reservas para estos días.</value></data>
+  <data name="Table type" xml:space="preserve"><value>Tipo de mesa</value></data>
+  <data name="Confirmed reservations only. Pick a date to manage that day's bookings." xml:space="preserve"><value>Solo reservas confirmadas. Elige una fecha para gestionar las reservas de ese día.</value></data>
+  <data name="Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Something went wrong while loading this page." xml:space="preserve"><value>Algo ha fallado al cargar esta página.</value></data>
+  <data name="Confirm email change" xml:space="preserve"><value>Confirmar cambio de correo</value></data>
+  <data name="Error: Invalid email change confirmation link." xml:space="preserve"><value>Error: el enlace para confirmar el cambio de correo no es válido.</value></data>
+  <data name="Error: This account could not be found." xml:space="preserve"><value>Error: no se ha encontrado esta cuenta.</value></data>
+  <data name="Error: The email could not be changed." xml:space="preserve"><value>Error: no se pudo cambiar el correo.</value></data>
+  <data name="Error: The user name could not be changed." xml:space="preserve"><value>Error: no se pudo cambiar el nombre de usuario.</value></data>
+  <data name="Thank you for confirming your email change." xml:space="preserve"><value>Gracias por confirmar el cambio de correo.</value></data>
+  <data name="Enter your password." xml:space="preserve"><value>Escribe tu contraseña.</value></data>
+  <data name="Enter the password again." xml:space="preserve"><value>Escribe la contraseña otra vez.</value></data>
+  <data name="Enter your current password." xml:space="preserve"><value>Escribe tu contraseña actual.</value></data>
+  <data name="Enter the new password." xml:space="preserve"><value>Escribe la nueva contraseña.</value></data>
+  <data name="Enter the new password again." xml:space="preserve"><value>Escribe la nueva contraseña otra vez.</value></data>
+  <data name="Delete personal data" xml:space="preserve"><value>Eliminar datos personales</value></data>
+  <data name="Deleting this data removes your account for good. It can't be recovered." xml:space="preserve"><value>Eliminar estos datos borra tu cuenta para siempre. No se puede recuperar.</value></data>
+  <data name="Delete data and close my account" xml:space="preserve"><value>Eliminar datos y cerrar mi cuenta</value></data>
+  <data name="Error: Incorrect password." xml:space="preserve"><value>Error: contraseña incorrecta.</value></data>
+  <data name="Enter a new email." xml:space="preserve"><value>Escribe un correo nuevo.</value></data>
+  <data name="Your username" xml:space="preserve"><value>Tu nombre de usuario</value></data>
+  <data name="Enter your phone number." xml:space="preserve"><value>Escribe tu número de teléfono.</value></data>
+  <data name="Your account contains personal data that you have given us. Here you can download or delete it." xml:space="preserve"><value>Tu cuenta contiene datos personales que nos has dado. Aquí puedes descargarlos o eliminarlos.</value></data>
+  <data name="Download" xml:space="preserve"><value>Descargar</value></data>
+  <data name="Set your password" xml:space="preserve"><value>Crea tu contraseña</value></data>
+  <data name="Your account has no password yet. Set one to log in with your email and password." xml:space="preserve"><value>Tu cuenta aún no tiene contraseña. Crea una para iniciar sesión con tu correo y contraseña.</value></data>
+  <data name="Set password" xml:space="preserve"><value>Crear contraseña</value></data>
+  <data name="Your password has been set." xml:space="preserve"><value>Tu contraseña se ha guardado.</value></data>
 </root>

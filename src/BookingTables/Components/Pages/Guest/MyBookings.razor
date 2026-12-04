@@ -36,6 +36,7 @@ else
                         <div class="fw-semibold">@b.Game?.Name</div>
                         <div>@Date(b.Date, "dddd d MMMM") · @b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")</div>
                         <div class="small text-muted">@T("{0} players", b.Players) · @b.GamingTable?.Name (@b.GamingTable?.TableType?.Label)</div>
+                        @if (b.PlayerNames.Count > 0) { <div class="small">@PlayerList(b)</div> }
                         @if (!string.IsNullOrWhiteSpace(b.Notes)) { <div class="small text-muted">@T("Note: {0}", b.Notes)</div> }
                     </div>
                     <div class="text-nowrap align-self-center">
@@ -62,7 +63,10 @@ else
         @foreach (var b in past)
         {
             <li class="list-group-item d-flex justify-content-between text-muted">
-                <span>@Date(b.Date, "d MMM yyyy") · @b.StartTime.ToString("HH:mm") · @b.Game?.Name</span>
+                <span>
+                    @Date(b.Date, "d MMM yyyy") · @b.StartTime.ToString("HH:mm") · @b.Game?.Name
+                    @if (b.PlayerNames.Count > 0) { <span class="d-block small">@PlayerList(b)</span> }
+                </span>
                 <span>
                     @switch (b.Status)
                     {
@@ -96,7 +100,7 @@ else
     {
         await using var db = await DbFactory.CreateDbContextAsync();
         var all = await db.Bookings.AsNoTracking()
-            .Include(b => b.Game).Include(b => b.GamingTable).ThenInclude(t => t!.TableType)
+            .Include(b => b.Game).Include(b => b.GamingTable).ThenInclude(t => t!.TableType).Include(b => b.PlayerNames)
             .Where(b => b.UserId == userId)
             .ToListAsync();
 
@@ -106,6 +110,8 @@ else
         upcoming = all.Where(b => b.IsActive && NotOver(b)).OrderBy(b => b.Date).ThenBy(b => b.StartTime).ToList();
         past = all.Except(upcoming).OrderByDescending(b => b.Date).ThenByDescending(b => b.StartTime).Take(20).ToList();
     }
+
+    private static string PlayerList(Booking b) => string.Join(", ", b.PlayerNames.OrderBy(p => p.Position).Select(p => p.Name));
 
     private async Task Cancel(Booking b)
     {

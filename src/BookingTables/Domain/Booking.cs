@@ -13,6 +13,9 @@ public enum BookingStatus
 /// <summary>A guest's reservation of one table for one game at a given date and time.</summary>
 public class Booking
 {
+    /// <summary>Longest name allowed for a guest or a player.</summary>
+    public const int MaxNameLength = 100;
+
     public int Id { get; set; }
 
     [Required]
@@ -35,6 +38,12 @@ public class Booking
     [Between(1, 50)]
     public int Players { get; set; }
 
+    /// <summary>
+    /// Who is playing, in order: the guest who booked first, then the others.
+    /// Bookings made before names were asked for have none.
+    /// </summary>
+    public List<BookingPlayer> PlayerNames { get; set; } = [];
+
     public BookingStatus Status { get; set; } = BookingStatus.Confirmed;
 
     [MaxChars(500)]
@@ -45,4 +54,18 @@ public class Booking
     public DateTime? CancelledAtUtc { get; set; }
 
     public bool IsActive => Status == BookingStatus.Confirmed;
+}
+
+/// <summary>One player's name on a booking.</summary>
+public class BookingPlayer
+{
+    public int Id { get; set; }
+
+    public int BookingId { get; set; }
+
+    /// <summary>1 for the guest who booked, then 2, 3… for the others.</summary>
+    public int Position { get; set; }
+
+    [RequiredField, MaxChars(Booking.MaxNameLength)]
+    public string Name { get; set; } = "";
 }

@@ -35,10 +35,10 @@ public sealed class TestShop : IDisposable
 
     public ApplicationDbContext NewDb() => new(options);
 
-    public string AddGuest(string name = "guest")
+    public string AddGuest(string name = "guest", string? profileName = "Guest Name")
     {
         using var db = NewDb();
-        var user = new ApplicationUser { UserName = $"{name}@test", Email = $"{name}@test" };
+        var user = new ApplicationUser { UserName = $"{name}@test", Email = $"{name}@test", Name = profileName };
         db.Users.Add(user);
         db.SaveChanges();
         return user.Id;
@@ -69,8 +69,10 @@ public sealed class TestShop : IDisposable
         db.SaveChanges();
     }
 
-    public Task<BookingResult> Book(string user, Game game, DateOnly date, int hour, int minute = 0, int players = 2, int? changing = null) =>
-        Service.BookAsync(new BookingRequest(user, game.Id, date, new TimeOnly(hour, minute), players, null), changing);
+    /// <summary>Books with made-up names for the other players ("Player 2", "Player 3"…) unless <paramref name="others"/> are given.</summary>
+    public Task<BookingResult> Book(string user, Game game, DateOnly date, int hour, int minute = 0, int players = 2, int? changing = null, string[]? others = null) =>
+        Service.BookAsync(new BookingRequest(user, game.Id, date, new TimeOnly(hour, minute), players,
+            others ?? Enumerable.Range(2, Math.Max(0, players - 1)).Select(n => $"Player {n}").ToArray(), null), changing);
 
     public void Dispose() => connection.Dispose();
 

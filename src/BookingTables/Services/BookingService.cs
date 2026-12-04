@@ -11,7 +11,11 @@ public sealed record Slot(TimeOnly Start, TimeOnly End, int FreeTables, string? 
     public bool IsAvailable => UnavailableReason is null;
 }
 
-public sealed record BookingRequest(string UserId, int GameId, DateOnly Date, TimeOnly StartTime, int Players, string? Notes);
+/// <summary>
+/// A guest's booking. <paramref name="OtherPlayers"/> are the names of everyone but the guest, who is
+/// always the first player under the name on their profile.
+/// </summary>
+public sealed record BookingRequest(string UserId, int GameId, DateOnly Date, TimeOnly StartTime, int Players, IReadOnlyList<string> OtherPlayers, string? Notes);
 
 public sealed record BookingResult(Booking? Booking, string? Error)
 {
@@ -99,7 +103,7 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
             Booking? existing = null;
             if (changingBookingId is { } id)
             {
-                existing = await db.Bookings.FirstOrDefaultAsync(b => b.Id == id && b.UserId == request.UserId, ct);
+                existing = await db.Bookings.Include(b => b.PlayerNames).FirstOrDefaultAsync(b => b.Id == id && b.UserId == request.UserId, ct);
                 if (existing is null) return BookingResult.Fail(T("That booking was not found."));
                 if (!CanGuestChange(existing, settings))
                     return BookingResult.Fail(T("Bookings can only be changed up to {0} hours before they start.", settings.MinHoursBeforeCancel));
@@ -109,6 +113,15 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
             if (game is null) return BookingResult.Fail(T("That game is not available."));
             if (request.Players < game.MinPlayers || request.Players > game.MaxPlayers)
                 return BookingResult.Fail(T("{0} is for {1}–{2} players.", game.Name, game.MinPlayers, game.MaxPlayers));
+
+            var guestName = await db.Users.Where(u => u.Id == request.UserId).Select(u => u.Name).FirstOrDefaultAsync(ct);
+            if (string.IsNullOrWhiteSpace(guestName)) return BookingResult.Fail(T("Add your name to your profile before booking."));
+            var others = request.OtherPlayers.Select(n => n.Trim()).ToList();
+            if (others.Count != request.Players - 1 || others.Any(n => n.Length == 0))
+                return BookingResult.Fail(T("Enter the name of each player."));
+            if (others.Any(n => n.Length > Booking.MaxNameLength))
+                return BookingResult.Fail(T("Player names can have at most {0} characters.", Booking.MaxNameLength));
+            List<string> names = [guestName.Trim(), .. others];
 
             if (request.Date < Today) return BookingResult.Fail(T("That date has passed."));
             if (request.Date > LastBookableDate(settings))
@@ -152,6 +165,7 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
             booking.EndTime = end;
             booking.Players = request.Players;
             booking.Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim();
+            SetPlayerNames(booking, names);
             if (existing is null) db.Bookings.Add(booking);
             await db.SaveChangesAsync(ct);
 
@@ -189,6 +203,19 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
         {
             yield return (TimeOnly.FromTimeSpan(s), TimeOnly.FromTimeSpan(s + duration));
         }
+    }
+
+    /// <summary>Updates the names in place, so a changed booking keeps one row per position.</summary>
+    private static void SetPlayerNames(Booking booking, List<string> names)
+    {
+        booking.PlayerNames.RemoveAll(p => p.Position > names.Count);
+        for (var i = 0; i < names.Count; i++)
+        {
+            var player = booking.PlayerNames.FirstOrDefault(p => p.Position == i + 1);
+            if (player is null) booking.PlayerNames.Add(new BookingPlayer { Position = i + 1, Name = names[i] });
+            else player.Name = names[i];
+        }
+        booking.PlayerNames.Sort((a, b) => a.Position.CompareTo(b.Position));
     }
 
     private static bool Overlaps(TimeOnly aStart, TimeOnly aEnd, TimeOnly bStart, TimeOnly bEnd) => aStart < bEnd && bStart < aEnd;

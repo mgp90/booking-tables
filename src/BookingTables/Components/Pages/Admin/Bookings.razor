@@ -57,9 +57,16 @@ else
                     <td class="text-nowrap">@b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")</td>
                     <td>@b.GamingTable?.Name <span class="small text-muted">(@b.GamingTable?.TableType?.Label)</span></td>
                     <td>@b.Game?.Name</td>
-                    <td>@b.Players</td>
                     <td>
-                        @b.User?.Email
+                        @b.Players
+                        @if (b.PlayerNames.Count > 0)
+                        {
+                            <div class="small text-muted">@string.Join(", ", b.PlayerNames.OrderBy(p => p.Position).Select(p => p.Name))</div>
+                        }
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(b.User?.Name)) { <div>@b.User.Name</div> }
+                        <div class="small text-muted">@b.User?.Email</div>
                         @if (!string.IsNullOrWhiteSpace(b.Notes)) { <div class="small text-muted">@b.Notes</div> }
                     </td>
                     <td>
@@ -97,6 +104,9 @@ else
 }
 
 @code {
+    /// <summary>Day to show first, from ?date=yyyy-MM-dd; today when missing.</summary>
+    [SupplyParameterFromQuery(Name = "date")] private string? DateParameter { get; set; }
+
     private DateOnly today;
     private DateOnly date;
     private bool showCancelled;
@@ -108,7 +118,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
-        date = today;
+        date = DateOnly.TryParseExact(DateParameter, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : today;
         await Load();
     }
 
@@ -127,7 +137,7 @@ else
     {
         await using var db = await DbFactory.CreateDbContextAsync();
         var query = db.Bookings.AsNoTracking()
-            .Include(b => b.Game).Include(b => b.GamingTable).ThenInclude(t => t!.TableType).Include(b => b.User)
+            .Include(b => b.Game).Include(b => b.GamingTable).ThenInclude(t => t!.TableType).Include(b => b.User).Include(b => b.PlayerNames)
             .Where(b => b.Date == date);
         if (!showCancelled) query = query.Where(b => b.Status == BookingStatus.Confirmed);
 
@@ -138,7 +148,7 @@ else
 
     private async Task Cancel(Booking b)
     {
-        var label = T("{0} on {1} at {2} for {3}", b.Game?.Name, Date(b.Date, "d MMM"), b.StartTime.ToString("HH:mm"), b.User?.Email);
+        var label = T("{0} on {1} at {2} for {3}", b.Game?.Name, Date(b.Date, "d MMM"), b.StartTime.ToString("HH:mm"), b.User?.Name ?? b.User?.Email);
         if (!await JS.InvokeAsync<bool>("confirm", T("Cancel {0}?", label))) return;
 
         await using var db = await DbFactory.CreateDbContextAsync();

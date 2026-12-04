@@ -42,6 +42,10 @@ namespace BookingTables.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
@@ -132,6 +136,31 @@ namespace BookingTables.Migrations
                     b.HasIndex("UserId", "Date");
 
                     b.ToTable("Bookings");
+                });
+
+            modelBuilder.Entity("BookingTables.Domain.BookingPlayer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("BookingPlayers");
                 });
 
             modelBuilder.Entity("BookingTables.Domain.BookingSettings", b =>
@@ -585,6 +614,15 @@ namespace BookingTables.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BookingTables.Domain.BookingPlayer", b =>
+                {
+                    b.HasOne("BookingTables.Domain.Booking", null)
+                        .WithMany("PlayerNames")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BookingTables.Domain.Game", b =>
                 {
                     b.HasOne("BookingTables.Domain.TableType", "TableType")
@@ -707,6 +745,11 @@ namespace BookingTables.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("BookingTables.Domain.Booking", b =>
+                {
+                    b.Navigation("PlayerNames");
                 });
 
             modelBuilder.Entity("BookingTables.Domain.GamingTable", b =>

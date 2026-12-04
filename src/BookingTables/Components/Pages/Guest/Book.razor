@@ -14,7 +14,8 @@
             <h2 class="h4 card-title text-success">@(changing is null ? T("You're booked!") : T("Booking changed"))</h2>
             <p class="card-text fs-5 mb-1">@confirmed.Game?.Name</p>
             <p class="card-text mb-1">@Date(confirmed.Date, "dddd d MMMM") · @confirmed.StartTime.ToString("HH:mm")–@confirmed.EndTime.ToString("HH:mm")</p>
-            <p class="card-text text-muted">@T("{0} players at {1}", confirmed.Players, confirmed.GamingTable?.Name) (@confirmed.GamingTable?.TableType?.Label)</p>
+            <p class="card-text text-muted mb-1">@T("{0} players at {1}", confirmed.Players, confirmed.GamingTable?.Name) (@confirmed.GamingTable?.TableType?.Label)</p>
+            <p class="card-text">@string.Join(", ", confirmed.PlayerNames.Select(p => p.Name))</p>
             <a href="my-bookings" class="btn btn-primary">@T("See my bookings")</a>
             <button class="btn btn-link" @onclick="StartOver">@T("Book another")</button>
         </div>
@@ -25,6 +26,15 @@
 @if (games is null || settings is null)
 {
     <p><em>@T("Loading…")</em></p>
+    return;
+}
+
+@if (string.IsNullOrWhiteSpace(guestName))
+{
+    <div class="alert alert-info" style="max-width: 36rem">
+        @T("Before booking, add your name to your profile. The shop sees it on your bookings.")
+        <a href="Account/Manage" class="alert-link">@T("Go to my profile")</a>
+    </div>
     return;
 }
 
@@ -127,6 +137,27 @@
                     <strong>@game.Name</strong> · @T("{0} players", players)<br />
                     @Date(date, "dddd d MMMM") · @slot.Start.ToString("HH:mm")–@slot.End.ToString("HH:mm")
                 </p>
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6 mb-2">@T("Who's playing?")</legend>
+                    <div class="input-group mb-2">
+                        <span class="input-group-text" style="min-width: 6.5rem">@T("Player {0}", 1)</span>
+                        <input class="form-control" value="@guestName" readonly aria-label="@T("Player {0}", 1)" />
+                    </div>
+                    @for (var i = 0; i < otherNames.Count; i++)
+                    {
+                        var index = i;
+                        <div class="input-group mb-2">
+                            <label class="input-group-text" style="min-width: 6.5rem" for="player-@(index + 2)">@T("Player {0}", index + 2)</label>
+                            <input id="player-@(index + 2)" class="form-control @(checkNames && string.IsNullOrWhiteSpace(otherNames[index]) ? "is-invalid" : "")" maxlength="@Domain.Booking.MaxNameLength" autocomplete="off"
+                                   placeholder="@T("Name")" @bind="otherNames[index]" />
+                        </div>
+                    }
+                    @if (checkNames && otherNames.Any(string.IsNullOrWhiteSpace))
+                    {
+                        <div class="text-danger small mb-1" role="alert">@T("Enter the name of each player.")</div>
+                    }
+                    <div class="form-text">@T("Player 1 is you, with the name on your profile.")</div>
+                </fieldset>
                 <div class="mb-3">
                     <label class="form-label" for="notes">@T("Notes for the shop") <span class="text-muted">@T("(optional)")</span></label>
                     <textarea id="notes" class="form-control" rows="2" maxlength="500" @bind="notes"></textarea>
@@ -153,6 +184,13 @@
     [SupplyParameterFromQuery(Name = "change")] private int? ChangeId { get; set; }
 
     private string userId = "";
+    private string? guestName;
+
+    /// <summary>Names of players 2, 3…; kept when the number of players changes.</summary>
+    private List<string> otherNames = [];
+
+    /// <summary>Set once the guest tries to confirm, so empty name boxes are pointed out.</summary>
+    private bool checkNames;
     private List<Game>? games;
     private BookingSettings? settings;
     private Booking? changing;
@@ -175,12 +213,13 @@
 
         settings = await Booking.GetSettingsAsync();
         await using var db = await DbFactory.CreateDbContextAsync();
+        guestName = await db.Users.Where(u => u.Id == userId).Select(u => u.Name).FirstOrDefaultAsync();
         games = await db.Games.AsNoTracking().Include(g => g.TableType).Where(g => g.IsActive && g.TableType!.IsActive).OrderBy(g => g.Name).ToListAsync();
         date = Booking.Today;
 
         if (ChangeId is { } id)
         {
-            changing = await db.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
+            changing = await db.Bookings.AsNoTracking().Include(b => b.PlayerNames).FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
             if (changing is null || !Booking.CanGuestChange(changing, settings))
             {
                 notice = Notice.Error(changing is null
@@ -195,6 +234,8 @@
                 players = Math.Clamp(changing.Players, g.MinPlayers, g.MaxPlayers);
                 startTime = changing.StartTime;
                 notes = changing.Notes;
+                otherNames = changing.PlayerNames.Where(p => p.Position > 1).OrderBy(p => p.Position).Select(p => p.Name).ToList();
+                FitNames();
                 await LoadSlots(keepSelection: true);
             }
         }
@@ -204,6 +245,7 @@
     {
         game = g;
         players = Math.Clamp(players == 0 ? g.MinPlayers : players, g.MinPlayers, g.MaxPlayers);
+        FitNames();
         await LoadSlots();
     }
 
@@ -221,6 +263,7 @@
         if (int.TryParse(e.Value?.ToString(), out var n))
         {
             players = n;
+            FitNames();
             await LoadSlots(keepSelection: true);
         }
     }
@@ -236,10 +279,15 @@
     private async Task Confirm()
     {
         if (game is null || SelectedSlot is not { } slot) return;
+        if (otherNames.Any(string.IsNullOrWhiteSpace))
+        {
+            checkNames = true;
+            return;
+        }
         saving = true;
         try
         {
-            var result = await Booking.BookAsync(new BookingRequest(userId, game.Id, date, slot.Start, players, notes), changing?.Id);
+            var result = await Booking.BookAsync(new BookingRequest(userId, game.Id, date, slot.Start, players, otherNames, notes), changing?.Id);
             if (result.Succeeded)
             {
                 confirmed = result.Booking;
@@ -266,7 +314,17 @@
         startTime = null;
         notes = null;
         players = 0;
+        otherNames = [];
+        checkNames = false;
         date = Booking.Today;
+    }
+
+    /// <summary>One name box for each player after the guest.</summary>
+    private void FitNames()
+    {
+        var wanted = Math.Max(0, players - 1);
+        while (otherNames.Count < wanted) otherNames.Add("");
+        if (otherNames.Count > wanted) otherNames.RemoveRange(wanted, otherNames.Count - wanted);
     }
 
     private static string PlayersLabel(Game g) =>

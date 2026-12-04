@@ -30,6 +30,51 @@ public class BookingServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Players_are_the_guest_first_then_the_names_given()
+    {
+        shop.AddTable(TableType.LowId, capacity: 4);
+        var game = shop.AddGame(TableType.LowId);
+        var guest = shop.AddGuest(profileName: "Ana");
+
+        var result = await shop.Book(guest, game, Tuesday, 12, players: 3, others: [" Luis ", "Marta"]);
+
+        Assert.True(result.Succeeded, result.Error);
+        using var db = shop.NewDb();
+        var saved = await db.Bookings.Include(b => b.PlayerNames).SingleAsync();
+        Assert.Equal(["Ana", "Luis", "Marta"], saved.PlayerNames.OrderBy(p => p.Position).Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task Booking_needs_a_profile_name_and_a_name_for_every_other_player()
+    {
+        shop.AddTable(TableType.LowId, capacity: 4);
+        var game = shop.AddGame(TableType.LowId);
+        var nameless = shop.AddGuest("nameless", profileName: null);
+        var guest = shop.AddGuest();
+
+        Assert.False((await shop.Book(nameless, game, Tuesday, 12, players: 2)).Succeeded);
+        Assert.False((await shop.Book(guest, game, Tuesday, 12, players: 3, others: ["Luis"])).Succeeded);
+        Assert.False((await shop.Book(guest, game, Tuesday, 12, players: 2, others: ["  "])).Succeeded);
+        Assert.False((await shop.Book(guest, game, Tuesday, 12, players: 2, others: [new string('x', Booking.MaxNameLength + 1)])).Succeeded);
+        Assert.True((await shop.Book(guest, game, Tuesday, 12, players: 1, others: [])).Succeeded);
+    }
+
+    [Fact]
+    public async Task Changing_a_booking_updates_its_player_names()
+    {
+        shop.AddTable(TableType.LowId, capacity: 4);
+        var game = shop.AddGame(TableType.LowId);
+        var guest = shop.AddGuest(profileName: "Ana");
+        var first = await shop.Book(guest, game, Tuesday, 12, players: 3, others: ["Luis", "Marta"]);
+
+        var changed = await shop.Book(guest, game, Tuesday, 14, players: 2, others: ["Pablo"], changing: first.Booking!.Id);
+
+        Assert.True(changed.Succeeded, changed.Error);
+        using var db = shop.NewDb();
+        Assert.Equal(["Ana", "Pablo"], (await db.BookingPlayers.OrderBy(p => p.Position).ToListAsync()).Select(p => p.Name));
+    }
+
+    [Fact]
     public async Task Same_table_cannot_be_booked_twice_at_overlapping_times()
     {
         shop.AddTable(TableType.HighId);
