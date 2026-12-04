@@ -1,0 +1,10 @@
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using BookingTables.Data
+@using BookingTables.Domain
+@using BookingTables.Services
+@attribute [Authorize]
+@inject BookingService Booking
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject IJSRuntime JS

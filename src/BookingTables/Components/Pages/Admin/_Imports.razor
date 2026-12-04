@@ -1,0 +1,9 @@
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using BookingTables.Data
+@using BookingTables.Domain
+@using BookingTables.Services
+@attribute [Authorize(Roles = Roles.Admin)]
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject IJSRuntime JS
+@inject TimeProvider Clock

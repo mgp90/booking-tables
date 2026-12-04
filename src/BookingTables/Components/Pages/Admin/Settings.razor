@@ -1,0 +1,85 @@
+@page "/admin/settings"
+
+<PageTitle>Booking rules · Admin</PageTitle>
+
+<h1>Booking rules</h1>
+<p class="text-muted">Limits that apply to every guest booking.</p>
+
+<NoticeBar @bind-Value="notice" />
+
+@if (settings is null)
+{
+    <p><em>Loading…</em></p>
+}
+else
+{
+    <EditForm Model="settings" OnValidSubmit="Save" style="max-width: 36rem">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="mb-3">
+            <label class="form-label" for="advance">Guests can book up to</label>
+            <div class="input-group">
+                <InputNumber id="advance" class="form-control" @bind-Value="settings.MaxDaysInAdvance" />
+                <span class="input-group-text">days ahead</span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="notice-before">New bookings need at least</label>
+            <div class="input-group">
+                <InputNumber id="notice-before" class="form-control" @bind-Value="settings.MinHoursBeforeBooking" />
+                <span class="input-group-text">hours' notice</span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="cancel">Guests can cancel or change up to</label>
+            <div class="input-group">
+                <InputNumber id="cancel" class="form-control" @bind-Value="settings.MinHoursBeforeCancel" />
+                <span class="input-group-text">hours before the start</span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="max-active">Each guest can hold at most</label>
+            <div class="input-group">
+                <InputNumber id="max-active" class="form-control" @bind-Value="settings.MaxActiveBookingsPerGuest" />
+                <span class="input-group-text">upcoming bookings</span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="interval">Start times every</label>
+            <div class="input-group">
+                <InputNumber id="interval" class="form-control" step="5" @bind-Value="settings.SlotIntervalMinutes" />
+                <span class="input-group-text">minutes</span>
+            </div>
+            <div class="form-text">Guests pick start times at this step from opening time, e.g. 10:00, 10:30, 11:00.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save rules</button>
+    </EditForm>
+}
+
+@code {
+    private BookingSettings? settings;
+    private Notice? notice;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        settings = await db.BookingSettings.FindAsync(BookingSettings.SingletonId) ?? new BookingSettings();
+    }
+
+    private async Task Save()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        if (await db.BookingSettings.AnyAsync(s => s.Id == BookingSettings.SingletonId))
+            db.BookingSettings.Update(settings!);
+        else
+            db.BookingSettings.Add(settings!);
+        await db.SaveChangesAsync();
+        notice = Notice.Success("Rules saved. They apply to new bookings and changes from now on.");
+    }
+}

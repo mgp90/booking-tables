@@ -1,0 +1,73 @@
+@page "/admin"
+
+<PageTitle>Admin</PageTitle>
+
+<h1>Shop admin</h1>
+
+@if (loaded)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <a href="admin/bookings" class="card text-decoration-none h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Bookings today</div>
+                    <div class="display-6">@bookingsToday</div>
+                    <div class="small">@(todayPeriods.Count == 0 ? "Closed today" : "Open " + string.Join(", ", todayPeriods))</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a href="admin/tables" class="card text-decoration-none h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Active tables</div>
+                    <div class="display-6">@(highTables + lowTables)</div>
+                    <div class="small">@highTables high · @lowTables low</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a href="admin/games" class="card text-decoration-none h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Games guests can book</div>
+                    <div class="display-6">@activeGames</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <a href="admin/bookings" class="card text-decoration-none h-100 @(outsideHours > 0 ? "border-warning" : "")">
+                <div class="card-body">
+                    <div class="text-muted small">Upcoming bookings outside hours</div>
+                    <div class="display-6">@outsideHours</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    @if (highTables + lowTables == 0 || activeGames == 0)
+    {
+        <div class="alert alert-info">
+            To get started, add your <a href="admin/tables">tables</a> and <a href="admin/games">games</a>,
+            then check the <a href="admin/schedule">opening hours</a> and <a href="admin/settings">booking rules</a>.
+        </div>
+    }
+}
+
+@code {
+    private bool loaded;
+    private int bookingsToday, highTables, lowTables, activeGames, outsideHours;
+    private IReadOnlyList<TimeRange> todayPeriods = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        bookingsToday = await db.Bookings.CountAsync(b => b.Date == today && b.Status == BookingStatus.Confirmed);
+        highTables = await db.GamingTables.CountAsync(t => t.IsActive && t.Type == TableType.High);
+        lowTables = await db.GamingTables.CountAsync(t => t.IsActive && t.Type == TableType.Low);
+        activeGames = await db.Games.CountAsync(g => g.IsActive);
+        outsideHours = (await ShopSchedule.FindUpcomingOutsideHoursAsync(db, today)).Count;
+        todayPeriods = (await ShopSchedule.LoadAsync(db, today, today)).GetOpenPeriods(today);
+        loaded = true;
+    }
+}

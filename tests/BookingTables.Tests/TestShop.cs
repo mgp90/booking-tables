@@ -1,0 +1,81 @@
+using BookingTables.Data;
+using BookingTables.Domain;
+using BookingTables.Services;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Time.Testing;
+
+namespace BookingTables.Tests;
+
+/// <summary>
+/// A shop backed by an in-memory SQLite database, with the seeded defaults
+/// (open 10:00–22:00 every day) and a clock fixed at Monday 1 March 2027, 08:00.
+/// </summary>
+public sealed class TestShop : IDisposable
+{
+    public static readonly DateOnly Monday = new(2027, 3, 1);
+
+    private readonly SqliteConnection connection;
+    private readonly DbContextOptions<ApplicationDbContext> options;
+
+    public FakeTimeProvider Clock { get; }
+    public BookingService Service { get; }
+
+    public TestShop()
+    {
+        connection = new SqliteConnection("DataSource=:memory:");
+        connection.Open();
+        options = new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(connection).Options;
+        using (var db = NewDb()) db.Database.EnsureCreated();
+
+        Clock = new FakeTimeProvider(new DateTimeOffset(Monday.ToDateTime(new TimeOnly(8, 0)), TimeSpan.Zero));
+        Clock.SetLocalTimeZone(TimeZoneInfo.Utc);
+        Service = new BookingService(new Factory(this), Clock);
+    }
+
+    public ApplicationDbContext NewDb() => new(options);
+
+    public string AddGuest(string name = "guest")
+    {
+        using var db = NewDb();
+        var user = new ApplicationUser { UserName = $"{name}@test", Email = $"{name}@test" };
+        db.Users.Add(user);
+        db.SaveChanges();
+        return user.Id;
+    }
+
+    public GamingTable AddTable(TableType type, int capacity = 4, string? name = null)
+    {
+        using var db = NewDb();
+        var table = new GamingTable { Name = name ?? $"{type} {Guid.NewGuid():N}"[..12], Type = type, Capacity = capacity };
+        db.GamingTables.Add(table);
+        db.SaveChanges();
+        return table;
+    }
+
+    public Game AddGame(TableType type, int minutes = 60, int minPlayers = 1, int maxPlayers = 4)
+    {
+        using var db = NewDb();
+        var game = new Game { Name = $"Game {Guid.NewGuid():N}", RequiredTableType = type, DurationMinutes = minutes, MinPlayers = minPlayers, MaxPlayers = maxPlayers };
+        db.Games.Add(game);
+        db.SaveChanges();
+        return game;
+    }
+
+    public void Change(Action<ApplicationDbContext> change)
+    {
+        using var db = NewDb();
+        change(db);
+        db.SaveChanges();
+    }
+
+    public Task<BookingResult> Book(string user, Game game, DateOnly date, int hour, int minute = 0, int players = 2, int? changing = null) =>
+        Service.BookAsync(new BookingRequest(user, game.Id, date, new TimeOnly(hour, minute), players, null), changing);
+
+    public void Dispose() => connection.Dispose();
+
+    private sealed class Factory(TestShop shop) : IDbContextFactory<ApplicationDbContext>
+    {
+        public ApplicationDbContext CreateDbContext() => shop.NewDb();
+    }
+}

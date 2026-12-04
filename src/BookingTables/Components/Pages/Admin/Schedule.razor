@@ -1,0 +1,318 @@
+@page "/admin/schedule"
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Opening hours · Admin</PageTitle>
+
+<h1>Opening hours</h1>
+
+<NoticeBar @bind-Value="notice" />
+
+@if (weekly is null || breaks is null || specialDays is null)
+{
+    <p><em>Loading…</em></p>
+    return;
+}
+
+<section class="mb-5">
+    <h2 class="h4">Weekly hours</h2>
+    <table class="table align-middle" style="max-width: 40rem">
+        <thead>
+            <tr><th>Day</th><th>Open</th><th>From</th><th>To</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var d in weekly)
+            {
+                <tr class="@(d.IsOpen ? "" : "text-muted")">
+                    <td>@d.DayOfWeek</td>
+                    <td><input type="checkbox" class="form-check-input" @bind="d.IsOpen" aria-label="@($"{d.DayOfWeek} open")" /></td>
+                    <td><input type="time" class="form-control form-control-sm" @bind="d.OpenTime" disabled="@(!d.IsOpen)" aria-label="@($"{d.DayOfWeek} opening time")" /></td>
+                    <td><input type="time" class="form-control form-control-sm" @bind="d.CloseTime" disabled="@(!d.IsOpen)" aria-label="@($"{d.DayOfWeek} closing time")" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <button class="btn btn-primary" @onclick="SaveWeekly">Save weekly hours</button>
+</section>
+
+<section class="mb-5">
+    <h2 class="h4">Closing breaks</h2>
+    <p class="text-muted">Times during an open day when the shop closes, like a midday break. Nobody can book across a break.</p>
+
+    @if (breaks.Count == 0)
+    {
+        <p>No breaks.</p>
+    }
+    else
+    {
+        <table class="table align-middle" style="max-width: 40rem">
+            <thead><tr><th>Day</th><th>Closed</th><th>Reason</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var b in breaks)
+                {
+                    <tr>
+                        <td>@(b.DayOfWeek?.ToString() ?? "Every day")</td>
+                        <td>@b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")</td>
+                        <td>@b.Reason</td>
+                        <td class="text-end"><button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteBreak(b)">Remove</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <EditForm Model="newBreak" OnValidSubmit="AddBreak" class="row g-2 align-items-end" style="max-width: 48rem">
+        <DataAnnotationsValidator />
+        <div class="col-sm-3">
+            <label class="form-label" for="break-day">Day</label>
+            <InputSelect id="break-day" class="form-select" @bind-Value="newBreak.DayOfWeek">
+                <option value="">Every day</option>
+                @foreach (var day in Week.MondayFirst)
+                {
+                    <option value="@day">@day</option>
+                }
+            </InputSelect>
+        </div>
+        <div class="col-sm-2">
+            <label class="form-label" for="break-start">From</label>
+            <InputDate id="break-start" Type="InputDateType.Time" class="form-control" @bind-Value="newBreak.StartTime" />
+        </div>
+        <div class="col-sm-2">
+            <label class="form-label" for="break-end">To</label>
+            <InputDate id="break-end" Type="InputDateType.Time" class="form-control" @bind-Value="newBreak.EndTime" />
+        </div>
+        <div class="col-sm-3">
+            <label class="form-label" for="break-reason">Reason</label>
+            <InputText id="break-reason" class="form-control" @bind-Value="newBreak.Reason" placeholder="Lunch" />
+        </div>
+        <div class="col-sm-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Add break</button>
+        </div>
+        <ValidationSummary class="text-danger col-12" />
+    </EditForm>
+</section>
+
+<section class="mb-5">
+    <h2 class="h4">Special days</h2>
+    <p class="text-muted">Close the shop on a date it is usually open (a holiday), or open it on a date it is usually closed.</p>
+
+    @if (specialDays.Count == 0)
+    {
+        <p>No upcoming special days.</p>
+    }
+    else
+    {
+        <table class="table align-middle" style="max-width: 48rem">
+            <thead><tr><th>Date</th><th>Status</th><th>Reason</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in specialDays)
+                {
+                    <tr>
+                        <td>@s.Date.ToString("ddd d MMM yyyy")</td>
+                        <td>
+                            @if (!s.IsOpen) { <span class="badge text-bg-danger">Closed</span> }
+                            else if (s.OpenTime is { } open && s.CloseTime is { } close) { <span class="badge text-bg-success">Open @open.ToString("HH:mm")–@close.ToString("HH:mm")</span> }
+                            else { <span class="badge text-bg-success">Open, usual hours</span> }
+                        </td>
+                        <td>@s.Reason</td>
+                        <td class="text-end"><button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteSpecialDay(s)">Remove</button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="card" style="max-width: 36rem">
+        <div class="card-body">
+            <EditForm Model="newDay" OnValidSubmit="AddSpecialDay">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" />
+                <div class="row g-2">
+                    <div class="col-sm-6 mb-2">
+                        <label class="form-label" for="sd-date">Date</label>
+                        <InputDate id="sd-date" class="form-control" @bind-Value="newDay.Date" min="@today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-sm-6 mb-2">
+                        <label class="form-label d-block">The shop is</label>
+                        <InputRadioGroup @bind-Value="newDay.IsOpen">
+                            <div class="form-check form-check-inline">
+                                <InputRadio id="sd-closed" class="form-check-input" Value="false" />
+                                <label class="form-check-label" for="sd-closed">Closed</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <InputRadio id="sd-open" class="form-check-input" Value="true" />
+                                <label class="form-check-label" for="sd-open">Open</label>
+                            </div>
+                        </InputRadioGroup>
+                    </div>
+                </div>
+                @if (newDay.IsOpen)
+                {
+                    <div class="row g-2">
+                        <div class="col-sm-6 mb-2">
+                            <label class="form-label" for="sd-open-time">From <span class="text-muted">(blank = usual)</span></label>
+                            <InputDate id="sd-open-time" Type="InputDateType.Time" class="form-control" @bind-Value="newDay.OpenTime" />
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <label class="form-label" for="sd-close-time">To <span class="text-muted">(blank = usual)</span></label>
+                            <InputDate id="sd-close-time" Type="InputDateType.Time" class="form-control" @bind-Value="newDay.CloseTime" />
+                        </div>
+                    </div>
+                }
+                <div class="mb-3">
+                    <label class="form-label" for="sd-reason">Reason</label>
+                    <InputText id="sd-reason" class="form-control" @bind-Value="newDay.Reason" placeholder="e.g. Public holiday" />
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Add special day</button>
+            </EditForm>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <h2 class="h4">Next 7 days</h2>
+    <p class="text-muted">What guests will be able to book, with everything above applied.</p>
+    <ul class="list-group" style="max-width: 32rem">
+        @foreach (var (date, periods) in preview)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <span>@date.ToString("ddd d MMM")</span>
+                @if (periods.Count == 0)
+                {
+                    <span class="text-danger">Closed</span>
+                }
+                else
+                {
+                    <span>@string.Join(", ", periods)</span>
+                }
+            </li>
+        }
+    </ul>
+</section>
+
+@code {
+    private List<WeeklyOpeningHours>? weekly;
+    private List<ClosingBreak>? breaks;
+    private List<SpecialDay>? specialDays;
+    private List<(DateOnly Date, IReadOnlyList<TimeRange> Periods)> preview = [];
+    private ClosingBreak newBreak = new();
+    private SpecialDay newDay = new();
+    private DateOnly today;
+    private Notice? notice;
+
+    protected override async Task OnInitializedAsync()
+    {
+        today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
+        newDay = NewSpecialDay();
+        await Load();
+    }
+
+    private SpecialDay NewSpecialDay() => new() { Date = today.AddDays(1), IsOpen = false };
+
+    private async Task Load()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var rows = await db.WeeklyOpeningHours.ToListAsync();
+        weekly = Week.MondayFirst.Select(d => rows.FirstOrDefault(r => r.DayOfWeek == d) ?? new WeeklyOpeningHours { DayOfWeek = d }).ToList();
+        breaks = (await db.ClosingBreaks.ToListAsync())
+            .OrderBy(b => b.DayOfWeek is null ? -1 : Week.MondayIndex(b.DayOfWeek.Value))
+            .ThenBy(b => b.StartTime)
+            .ToList();
+        specialDays = await db.SpecialDays.Where(s => s.Date >= today).OrderBy(s => s.Date).ToListAsync();
+
+        var schedule = new ShopSchedule(weekly, breaks, specialDays);
+        preview = Enumerable.Range(0, 7).Select(i => today.AddDays(i)).Select(d => (d, schedule.GetOpenPeriods(d))).ToList();
+    }
+
+    private async Task SaveWeekly()
+    {
+        var errors = new List<ValidationResult>();
+        foreach (var d in weekly!)
+        {
+            Validator.TryValidateObject(d, new ValidationContext(d), errors, validateAllProperties: true);
+        }
+        if (errors.Count > 0)
+        {
+            notice = Notice.Error(string.Join(" ", errors.Select(e => e.ErrorMessage)));
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var existing = await db.WeeklyOpeningHours.ToDictionaryAsync(w => w.DayOfWeek);
+        foreach (var d in weekly)
+        {
+            if (existing.TryGetValue(d.DayOfWeek, out var row))
+            {
+                row.IsOpen = d.IsOpen;
+                row.OpenTime = d.OpenTime;
+                row.CloseTime = d.CloseTime;
+            }
+            else
+            {
+                db.WeeklyOpeningHours.Add(new WeeklyOpeningHours { DayOfWeek = d.DayOfWeek, IsOpen = d.IsOpen, OpenTime = d.OpenTime, CloseTime = d.CloseTime });
+            }
+        }
+        await db.SaveChangesAsync();
+        await AfterChange(db, "Weekly hours saved.");
+    }
+
+    private async Task AddBreak()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        newBreak.Reason = string.IsNullOrWhiteSpace(newBreak.Reason) ? null : newBreak.Reason.Trim();
+        db.ClosingBreaks.Add(newBreak);
+        await db.SaveChangesAsync();
+        newBreak = new ClosingBreak();
+        await AfterChange(db, "Break added.");
+    }
+
+    private async Task DeleteBreak(ClosingBreak b)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        await db.ClosingBreaks.Where(x => x.Id == b.Id).ExecuteDeleteAsync();
+        await AfterChange(db, "Break removed.");
+    }
+
+    private async Task AddSpecialDay()
+    {
+        if (newDay.Date < today)
+        {
+            notice = Notice.Error("Pick today or a later date.");
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        if (await db.SpecialDays.AnyAsync(s => s.Date == newDay.Date))
+        {
+            notice = Notice.Error($"{newDay.Date:d MMM yyyy} already has a special day. Remove it first to change it.");
+            return;
+        }
+
+        if (!newDay.IsOpen)
+        {
+            newDay.OpenTime = newDay.CloseTime = null;
+        }
+        newDay.Reason = string.IsNullOrWhiteSpace(newDay.Reason) ? null : newDay.Reason.Trim();
+        db.SpecialDays.Add(newDay);
+        await db.SaveChangesAsync();
+        var date = newDay.Date;
+        newDay = NewSpecialDay();
+        await AfterChange(db, $"Special day {date:d MMM yyyy} added.");
+    }
+
+    private async Task DeleteSpecialDay(SpecialDay s)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        await db.SpecialDays.Where(x => x.Id == s.Id).ExecuteDeleteAsync();
+        await AfterChange(db, $"Special day {s.Date:d MMM yyyy} removed.");
+    }
+
+    /// <summary>Reloads the page and warns when the change leaves existing bookings outside opening hours.</summary>
+    private async Task AfterChange(ApplicationDbContext db, string message)
+    {
+        var outside = await ShopSchedule.FindUpcomingOutsideHoursAsync(db, today);
+        notice = outside.Count == 0
+            ? Notice.Success(message)
+            : Notice.Warning($"{message} {outside.Count} upcoming booking(s) now fall outside opening hours. They are flagged on the Bookings page.");
+        await Load();
+    }
+}

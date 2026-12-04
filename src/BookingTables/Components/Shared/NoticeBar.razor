@@ -1,0 +1,14 @@
+@if (Value is not null)
+{
+    <div class="alert alert-@Value.Kind alert-dismissible" role="alert">
+        @Value.Text
+        <button type="button" class="btn-close" aria-label="Close" @onclick="Dismiss"></button>
+    </div>
+}
+
+@code {
+    [Parameter] public Notice? Value { get; set; }
+    [Parameter] public EventCallback<Notice?> ValueChanged { get; set; }
+
+    private Task Dismiss() => ValueChanged.InvokeAsync(null);
+}

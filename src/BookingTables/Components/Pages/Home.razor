@@ -1,0 +1,74 @@
+﻿@page "/"
+@using Microsoft.EntityFrameworkCore
+@using BookingTables.Data
+@using BookingTables.Domain
+@using BookingTables.Services
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject TimeProvider Clock
+
+<PageTitle>Book a gaming table</PageTitle>
+
+<div class="py-4">
+    <h1 class="display-5">Book a gaming table</h1>
+    <p class="lead">Space is limited, so pick your game, day and time and we'll keep a table for you.</p>
+    <AuthorizeView>
+        <Authorized>
+            <a href="book" class="btn btn-primary btn-lg">Book a table</a>
+            <a href="my-bookings" class="btn btn-outline-secondary btn-lg">My bookings</a>
+        </Authorized>
+        <NotAuthorized>
+            <a href="Account/Login?ReturnUrl=%2Fbook" class="btn btn-primary btn-lg">Log in to book</a>
+            <a href="Account/Register?ReturnUrl=%2Fbook" class="btn btn-outline-secondary btn-lg">Create an account</a>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>
+
+@if (games is { Count: > 0 })
+{
+    <h2 class="h4 mt-4">Games</h2>
+    <div class="row g-3 mb-4">
+        @foreach (var g in games)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="fw-semibold">@g.Name</div>
+                        @if (!string.IsNullOrWhiteSpace(g.Description))
+                        {
+                            <div class="small text-muted mb-2">@g.Description</div>
+                        }
+                        <div class="small">@Format.Duration(g.DurationMinutes) · @(g.MinPlayers == g.MaxPlayers ? $"{g.MinPlayers}" : $"{g.MinPlayers}–{g.MaxPlayers}") players · @g.RequiredTableType.Label().ToLowerInvariant() table</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (week.Count > 0)
+{
+    <h2 class="h4">Opening hours this week</h2>
+    <ul class="list-group" style="max-width: 28rem">
+        @foreach (var (date, periods) in week)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <span>@date.ToString("dddd d MMM")</span>
+                <span class="@(periods.Count == 0 ? "text-danger" : "")">@(periods.Count == 0 ? "Closed" : string.Join(", ", periods))</span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private List<Game>? games;
+    private List<(DateOnly Date, IReadOnlyList<TimeRange> Periods)> week = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
+        await using var db = await DbFactory.CreateDbContextAsync();
+        games = await db.Games.AsNoTracking().Where(g => g.IsActive).OrderBy(g => g.Name).ToListAsync();
+        var schedule = await ShopSchedule.LoadAsync(db, today, today.AddDays(6));
+        week = Enumerable.Range(0, 7).Select(i => today.AddDays(i)).Select(d => (d, schedule.GetOpenPeriods(d))).ToList();
+    }
+}

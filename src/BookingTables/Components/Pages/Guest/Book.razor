@@ -1,0 +1,274 @@
+@page "/book"
+
+<PageTitle>@(changing is null ? "Book a table" : "Change booking")</PageTitle>
+
+<h1>@(changing is null ? "Book a table" : "Change your booking")</h1>
+
+<NoticeBar @bind-Value="notice" />
+
+@if (confirmed is not null)
+{
+    <div class="card border-success" style="max-width: 36rem">
+        <div class="card-body">
+            <h2 class="h4 card-title text-success">@(changing is null ? "You're booked!" : "Booking changed")</h2>
+            <p class="card-text fs-5 mb-1">@confirmed.Game?.Name</p>
+            <p class="card-text mb-1">@confirmed.Date.ToString("dddd d MMMM") · @confirmed.StartTime.ToString("HH:mm")–@confirmed.EndTime.ToString("HH:mm")</p>
+            <p class="card-text text-muted">@confirmed.Players players at @confirmed.GamingTable?.Name (@confirmed.GamingTable?.Type.Label())</p>
+            <a href="my-bookings" class="btn btn-primary">See my bookings</a>
+            <button class="btn btn-link" @onclick="StartOver">Book another</button>
+        </div>
+    </div>
+    return;
+}
+
+@if (games is null || settings is null)
+{
+    <p><em>Loading…</em></p>
+    return;
+}
+
+@if (games.Count == 0)
+{
+    <p>There are no games to book right now. Please check back later.</p>
+    return;
+}
+
+<section class="mb-4">
+    <h2 class="h5">1. Choose a game</h2>
+    <div class="row g-3">
+        @foreach (var g in games)
+        {
+            var selected = g.Id == game?.Id;
+            <div class="col-sm-6 col-lg-4">
+                <button type="button" class="card h-100 w-100 text-start @(selected ? "border-primary border-2" : "")" @onclick="() => SelectGame(g)" aria-pressed="@selected">
+                    <div class="card-body">
+                        <div class="fw-semibold">@g.Name</div>
+                        @if (!string.IsNullOrWhiteSpace(g.Description))
+                        {
+                            <div class="small text-muted mb-2">@g.Description</div>
+                        }
+                        <div class="small">
+                            @Format.Duration(g.DurationMinutes) · @PlayersLabel(g) · @g.RequiredTableType.Label().ToLowerInvariant() table
+                        </div>
+                    </div>
+                </button>
+            </div>
+        }
+    </div>
+</section>
+
+@if (game is not null)
+{
+    <section class="mb-4">
+        <h2 class="h5">2. When, and how many of you?</h2>
+        <div class="row g-3 align-items-end" style="max-width: 36rem">
+            <div class="col-sm-7">
+                <label class="form-label" for="date">Date</label>
+                <input id="date" type="date" class="form-control"
+                       min="@Booking.Today.ToString("yyyy-MM-dd")" max="@Booking.LastBookableDate(settings).ToString("yyyy-MM-dd")"
+                       value="@date.ToString("yyyy-MM-dd")" @onchange="OnDateChanged" />
+            </div>
+            <div class="col-sm-5">
+                <label class="form-label" for="players">Players</label>
+                <select id="players" class="form-select" value="@players" @onchange="OnPlayersChanged">
+                    @for (var n = game.MinPlayers; n <= game.MaxPlayers; n++)
+                    {
+                        <option value="@n">@n</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h5">3. Pick a start time</h2>
+        <p class="text-muted small">@date.ToString("dddd d MMMM") · each game takes @Format.Duration(game.DurationMinutes)</p>
+        @if (slots is null)
+        {
+            <p><em>Checking tables…</em></p>
+        }
+        else if (slots.Count == 0)
+        {
+            <p class="text-danger">The shop is closed on this day, or not open long enough for this game. Try another date.</p>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var s in slots)
+                {
+                    var selected = s.Start == startTime;
+                    <button type="button" class="btn @(selected ? "btn-primary" : s.IsAvailable ? "btn-outline-primary" : "btn-outline-secondary")"
+                            disabled="@(!s.IsAvailable)" title="@(s.UnavailableReason ?? $"{s.FreeTables} table(s) free")"
+                            aria-label="@($"{s.Start:HH\\:mm}, {s.UnavailableReason ?? $"{s.FreeTables} table(s) free"}")"
+                            aria-pressed="@selected"
+                            @onclick="() => startTime = s.Start">
+                        @s.Start.ToString("HH:mm")
+                    </button>
+                }
+            </div>
+            @if (!slots.Any(s => s.IsAvailable) && slots.Any(s => s.UnavailableReason == BookingService.NoTableFits))
+            {
+                <p class="text-muted mt-2">None of our tables fit @players players for this game@(players > game.MinPlayers ? ". Try fewer players" : ""). Sorry!</p>
+            }
+            else if (!slots.Any(s => s.IsAvailable))
+            {
+                <p class="text-muted mt-2">Nothing free on this day for @players players. Try another date@(players > game.MinPlayers ? " or fewer players" : "").</p>
+            }
+        }
+    </section>
+
+    @if (SelectedSlot is { } slot)
+    {
+        <section class="card mb-4" style="max-width: 36rem">
+            <div class="card-body">
+                <h2 class="h5 card-title">4. Confirm</h2>
+                <p class="mb-2">
+                    <strong>@game.Name</strong> for @players players<br />
+                    @date.ToString("dddd d MMMM") · @slot.Start.ToString("HH:mm")–@slot.End.ToString("HH:mm")
+                </p>
+                <div class="mb-3">
+                    <label class="form-label" for="notes">Notes for the shop <span class="text-muted">(optional)</span></label>
+                    <textarea id="notes" class="form-control" rows="2" maxlength="500" @bind="notes"></textarea>
+                </div>
+                <p class="small text-muted">
+                    You can cancel or change this booking up to @settings.MinHoursBeforeCancel hours before it starts.
+                </p>
+                <button class="btn btn-success" disabled="@saving" @onclick="Confirm">
+                    @(changing is null ? "Confirm booking" : "Save changes")
+                </button>
+                @if (changing is not null)
+                {
+                    <a href="my-bookings" class="btn btn-link">Keep it as it was</a>
+                }
+            </div>
+        </section>
+    }
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    /// <summary>Id of the guest's booking to change, from ?change=.</summary>
+    [SupplyParameterFromQuery(Name = "change")] private int? ChangeId { get; set; }
+
+    private string userId = "";
+    private List<Game>? games;
+    private BookingSettings? settings;
+    private Booking? changing;
+    private Game? game;
+    private DateOnly date;
+    private int players;
+    private IReadOnlyList<Slot>? slots;
+    private TimeOnly? startTime;
+    private string? notes;
+    private bool saving;
+    private Booking? confirmed;
+    private Notice? notice;
+
+    private Slot? SelectedSlot => slots?.FirstOrDefault(s => s.Start == startTime && s.IsAvailable);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await AuthState).User;
+        userId = user.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+
+        settings = await Booking.GetSettingsAsync();
+        await using var db = await DbFactory.CreateDbContextAsync();
+        games = await db.Games.AsNoTracking().Where(g => g.IsActive).OrderBy(g => g.Name).ToListAsync();
+        date = Booking.Today;
+
+        if (ChangeId is { } id)
+        {
+            changing = await db.Bookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId);
+            if (changing is null || !Booking.CanGuestChange(changing, settings))
+            {
+                notice = Notice.Error(changing is null
+                    ? "That booking was not found."
+                    : $"This booking can no longer be changed (less than {settings.MinHoursBeforeCancel} hours to go).");
+                changing = null;
+            }
+            else if (games.FirstOrDefault(g => g.Id == changing.GameId) is { } g)
+            {
+                game = g;
+                date = changing.Date;
+                players = Math.Clamp(changing.Players, g.MinPlayers, g.MaxPlayers);
+                startTime = changing.StartTime;
+                notes = changing.Notes;
+                await LoadSlots(keepSelection: true);
+            }
+        }
+    }
+
+    private async Task SelectGame(Game g)
+    {
+        game = g;
+        players = Math.Clamp(players == 0 ? g.MinPlayers : players, g.MinPlayers, g.MaxPlayers);
+        await LoadSlots();
+    }
+
+    private async Task OnDateChanged(ChangeEventArgs e)
+    {
+        if (DateOnly.TryParse(e.Value?.ToString(), out var d))
+        {
+            date = d;
+            await LoadSlots();
+        }
+    }
+
+    private async Task OnPlayersChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var n))
+        {
+            players = n;
+            await LoadSlots(keepSelection: true);
+        }
+    }
+
+    private async Task LoadSlots(bool keepSelection = false)
+    {
+        if (game is null) return;
+        slots = null;
+        slots = await Booking.GetSlotsAsync(game.Id, date, players, changing?.Id);
+        if (!keepSelection || SelectedSlot is null) startTime = null;
+    }
+
+    private async Task Confirm()
+    {
+        if (game is null || SelectedSlot is not { } slot) return;
+        saving = true;
+        try
+        {
+            var result = await Booking.BookAsync(new BookingRequest(userId, game.Id, date, slot.Start, players, notes), changing?.Id);
+            if (result.Succeeded)
+            {
+                confirmed = result.Booking;
+                notice = null;
+            }
+            else
+            {
+                notice = Notice.Error(result.Error!);
+                await LoadSlots(keepSelection: true);
+            }
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+
+    private void StartOver()
+    {
+        confirmed = null;
+        changing = null;
+        game = null;
+        slots = null;
+        startTime = null;
+        notes = null;
+        players = 0;
+        date = Booking.Today;
+    }
+
+    private static string PlayersLabel(Game g) =>
+        g.MinPlayers == g.MaxPlayers ? $"{g.MinPlayers} players" : $"{g.MinPlayers}–{g.MaxPlayers} players";
+
+}

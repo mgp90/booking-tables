@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "booking-tables",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/BookingTables", "--launch-profile", "http"],
+      "port": 5015
+    }
+  ]
+}

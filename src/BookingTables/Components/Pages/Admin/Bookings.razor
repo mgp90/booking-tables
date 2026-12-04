@@ -1,0 +1,154 @@
+@page "/admin/bookings"
+
+<PageTitle>Bookings · Admin</PageTitle>
+
+<h1>Bookings</h1>
+
+<NoticeBar @bind-Value="notice" />
+
+@if (outsideHours.Count > 0)
+{
+    <div class="alert alert-warning">
+        <strong>@outsideHours.Count upcoming booking(s) fall outside opening hours</strong> after a schedule change:
+        @foreach (var date in outsideHours.Select(b => b.Date).Distinct().Order())
+        {
+            <button class="btn btn-sm btn-link p-0 ms-2" @onclick="() => GoTo(date)">@date.ToString("d MMM")</button>
+        }
+    </div>
+}
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <button class="btn btn-outline-secondary" @onclick="() => GoTo(date.AddDays(-1))" aria-label="Previous day">‹</button>
+    <input type="date" class="form-control" style="width: auto" value="@date.ToString("yyyy-MM-dd")" @onchange="OnDateChanged" aria-label="Date" />
+    <button class="btn btn-outline-secondary" @onclick="() => GoTo(date.AddDays(1))" aria-label="Next day">›</button>
+    <button class="btn btn-link" @onclick="() => GoTo(today)">Today</button>
+    <div class="form-check ms-3">
+        <input id="show-cancelled" type="checkbox" class="form-check-input" @bind="showCancelled" @bind:after="Load" />
+        <label class="form-check-label" for="show-cancelled">Show cancelled</label>
+    </div>
+</div>
+
+<p class="text-muted">
+    @date.ToString("dddd d MMMM yyyy") ·
+    @if (openPeriods.Count == 0) { <span class="text-danger">shop closed</span> }
+    else { <span>open @string.Join(", ", openPeriods)</span> }
+</p>
+
+@if (bookings is null)
+{
+    <p><em>Loading…</em></p>
+}
+else if (bookings.Count == 0)
+{
+    <p>No bookings on this day.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Time</th><th>Table</th><th>Game</th><th>Players</th><th>Guest</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var b in bookings)
+            {
+                <tr class="@(b.IsActive ? "" : "text-muted text-decoration-line-through")">
+                    <td class="text-nowrap">@b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")</td>
+                    <td>@b.GamingTable?.Name <span class="small text-muted">(@b.GamingTable?.Type.Label())</span></td>
+                    <td>@b.Game?.Name</td>
+                    <td>@b.Players</td>
+                    <td>
+                        @b.User?.Email
+                        @if (!string.IsNullOrWhiteSpace(b.Notes)) { <div class="small text-muted">@b.Notes</div> }
+                    </td>
+                    <td>
+                        @switch (b.Status)
+                        {
+                            case BookingStatus.Confirmed:
+                                <span class="badge text-bg-success">Confirmed</span>
+                                break;
+                            case BookingStatus.CancelledByGuest:
+                                <span class="badge text-bg-secondary">Cancelled by guest</span>
+                                break;
+                            case BookingStatus.CancelledByAdmin:
+                                <span class="badge text-bg-secondary">Cancelled by shop</span>
+                                break;
+                        }
+                        @if (b.IsActive && outsideHours.Any(o => o.Id == b.Id))
+                        {
+                            <span class="badge text-bg-warning">Outside hours</span>
+                        }
+                        @if (b.IsActive && b.GamingTable is { IsActive: false })
+                        {
+                            <span class="badge text-bg-warning">Table inactive</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (b.IsActive)
+                        {
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => Cancel(b)">Cancel</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private DateOnly today;
+    private DateOnly date;
+    private bool showCancelled;
+    private List<Booking>? bookings;
+    private List<Booking> outsideHours = [];
+    private IReadOnlyList<TimeRange> openPeriods = [];
+    private Notice? notice;
+
+    protected override async Task OnInitializedAsync()
+    {
+        today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
+        date = today;
+        await Load();
+    }
+
+    private async Task GoTo(DateOnly d)
+    {
+        date = d;
+        await Load();
+    }
+
+    private async Task OnDateChanged(ChangeEventArgs e)
+    {
+        if (DateOnly.TryParse(e.Value?.ToString(), out var d)) await GoTo(d);
+    }
+
+    private async Task Load()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var query = db.Bookings.AsNoTracking()
+            .Include(b => b.Game).Include(b => b.GamingTable).Include(b => b.User)
+            .Where(b => b.Date == date);
+        if (!showCancelled) query = query.Where(b => b.Status == BookingStatus.Confirmed);
+
+        bookings = (await query.ToListAsync()).OrderBy(b => b.StartTime).ThenBy(b => b.GamingTable?.Name).ToList();
+        openPeriods = (await ShopSchedule.LoadAsync(db, date, date)).GetOpenPeriods(date);
+        outsideHours = await ShopSchedule.FindUpcomingOutsideHoursAsync(db, today);
+    }
+
+    private async Task Cancel(Booking b)
+    {
+        var label = $"{b.Game?.Name} on {b.Date:d MMM} at {b.StartTime:HH\\:mm} for {b.User?.Email}";
+        if (!await JS.InvokeAsync<bool>("confirm", $"Cancel {label}?")) return;
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var updated = await db.Bookings
+            .Where(x => x.Id == b.Id && x.Status == BookingStatus.Confirmed)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Status, BookingStatus.CancelledByAdmin)
+                .SetProperty(x => x.CancelledAtUtc, DateTime.UtcNow));
+
+        notice = updated == 1
+            ? Notice.Success($"Cancelled {label}.")
+            : Notice.Warning("That booking was already cancelled.");
+        await Load();
+    }
+}

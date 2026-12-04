@@ -1,0 +1,203 @@
+@page "/admin/games"
+
+<PageTitle>Games · Admin</PageTitle>
+
+<h1>Games</h1>
+<p class="text-muted">Each game decides which kind of table a booking takes and for how long.</p>
+
+<NoticeBar @bind-Value="notice" />
+
+@if (games is null)
+{
+    <p><em>Loading…</em></p>
+}
+else if (games.Count == 0)
+{
+    <p>No games yet. Add the first one below.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Game</th><th>Table</th><th>Duration</th><th>Players</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var g in games)
+            {
+                <tr class="@(g.IsActive ? "" : "text-muted")">
+                    <td>
+                        <div class="fw-semibold">@g.Name</div>
+                        @if (!string.IsNullOrWhiteSpace(g.Description))
+                        {
+                            <div class="small text-muted">@g.Description</div>
+                        }
+                    </td>
+                    <td>
+                        @g.RequiredTableType.Label()
+                        @if (g.IsActive && FitWarning(g) is { } warning)
+                        {
+                            <div class="small text-warning-emphasis">⚠ @warning</div>
+                        }
+                    </td>
+                    <td>@Format.Duration(g.DurationMinutes)</td>
+                    <td>@(g.MinPlayers == g.MaxPlayers ? $"{g.MinPlayers}" : $"{g.MinPlayers}–{g.MaxPlayers}")</td>
+                    <td>
+                        @if (g.IsActive) { <span class="badge text-bg-success">Active</span> }
+                        else { <span class="badge text-bg-secondary">Hidden</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => Edit(g)">Edit</button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleActive(g)">@(g.IsActive ? "Hide" : "Show")</button>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => Delete(g)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div class="card mt-4" style="max-width: 36rem">
+    <div class="card-body">
+        <h2 class="h5 card-title">@(editing.Id == 0 ? "Add a game" : $"Edit {originalName}")</h2>
+        <EditForm Model="editing" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" />
+            <div class="mb-3">
+                <label class="form-label" for="name">Name</label>
+                <InputText id="name" class="form-control" @bind-Value="editing.Name" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="description">Description <span class="text-muted">(optional, shown to guests)</span></label>
+                <InputTextArea id="description" class="form-control" rows="2" @bind-Value="editing.Description" />
+            </div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="type">Uses table</label>
+                    <InputSelect id="type" class="form-select" @bind-Value="editing.RequiredTableType">
+                        @foreach (var type in Enum.GetValues<TableType>())
+                        {
+                            <option value="@type">@type.Label()</option>
+                        }
+                    </InputSelect>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="duration">Duration (minutes)</label>
+                    <InputNumber id="duration" class="form-control" step="15" @bind-Value="editing.DurationMinutes" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="min">Min players</label>
+                    <InputNumber id="min" class="form-control" @bind-Value="editing.MinPlayers" />
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label class="form-label" for="max">Max players</label>
+                    <InputNumber id="max" class="form-control" @bind-Value="editing.MaxPlayers" />
+                </div>
+            </div>
+            <div class="form-check mb-3">
+                <InputCheckbox id="active" class="form-check-input" @bind-Value="editing.IsActive" />
+                <label class="form-check-label" for="active">Active (guests can book it)</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            @if (editing.Id != 0)
+            {
+                <button type="button" class="btn btn-link" @onclick="New">Cancel</button>
+            }
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private List<Game>? games;
+    private List<GamingTable> activeTables = [];
+    private Game editing = NewGame();
+    private string originalName = "";
+    private Notice? notice;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        games = await db.Games.OrderBy(g => g.Name).ToListAsync();
+        activeTables = await db.GamingTables.Where(t => t.IsActive).ToListAsync();
+    }
+
+    private static Game NewGame() => new() { RequiredTableType = TableType.Low, DurationMinutes = 60, MinPlayers = 2, MaxPlayers = 4, IsActive = true };
+
+    private void New() => editing = NewGame();
+
+    private void Edit(Game g)
+    {
+        editing = new Game
+        {
+            Id = g.Id, Name = g.Name, Description = g.Description, RequiredTableType = g.RequiredTableType,
+            DurationMinutes = g.DurationMinutes, MinPlayers = g.MinPlayers, MaxPlayers = g.MaxPlayers, IsActive = g.IsActive,
+        };
+        originalName = g.Name;
+    }
+
+    /// <summary>Explains why guests couldn't book this game with the current tables, if that's the case.</summary>
+    private string? FitWarning(Game g)
+    {
+        var ofType = activeTables.Where(t => t.Type == g.RequiredTableType).ToList();
+        if (ofType.Count == 0) return "No active table of this type.";
+        var largest = ofType.Max(t => t.Capacity);
+        if (largest < g.MinPlayers) return $"Largest table seats {largest}, fewer than the {g.MinPlayers} players needed.";
+        return null;
+    }
+
+
+    private async Task Save()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var name = editing.Name.Trim();
+        if (await db.Games.AnyAsync(g => g.Name == name && g.Id != editing.Id))
+        {
+            notice = Notice.Error($"There is already a game called \"{name}\".");
+            return;
+        }
+
+        editing.Name = name;
+        editing.Description = string.IsNullOrWhiteSpace(editing.Description) ? null : editing.Description.Trim();
+        var isNew = editing.Id == 0;
+        if (isNew) db.Games.Add(editing); else db.Games.Update(editing);
+        await db.SaveChangesAsync();
+
+        // Existing bookings keep their stored end time, so a new duration only affects new bookings.
+        notice = Notice.Success(isNew ? $"Game \"{name}\" added." : $"Game \"{name}\" saved. Changes apply to new bookings only.");
+        New();
+        await Load();
+    }
+
+    private async Task ToggleActive(Game g)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var entity = await db.Games.FindAsync(g.Id);
+        if (entity is null) return;
+        entity.IsActive = !entity.IsActive;
+        await db.SaveChangesAsync();
+        notice = Notice.Success(entity.IsActive
+            ? $"\"{entity.Name}\" is visible to guests again."
+            : $"\"{entity.Name}\" is hidden from guests. Existing bookings are kept.");
+        await Load();
+    }
+
+    private async Task Delete(Game g)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", $"Delete game \"{g.Name}\"?")) return;
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        if (await db.Bookings.AnyAsync(b => b.GameId == g.Id))
+        {
+            notice = Notice.Error($"\"{g.Name}\" has bookings, so it can't be deleted. Hide it instead.");
+            return;
+        }
+
+        await db.Games.Where(x => x.Id == g.Id).ExecuteDeleteAsync();
+        notice = Notice.Success($"Game \"{g.Name}\" deleted.");
+        if (editing.Id == g.Id) New();
+        await Load();
+    }
+}
