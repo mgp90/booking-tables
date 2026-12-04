@@ -53,9 +53,96 @@
             @T("and") <a href="admin/settings">@T("the booking rules")</a>.
         </div>
     }
+
+    <section>
+        <h2 class="h5">@T("Reservations")</h2>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3" role="group" aria-label="@T("Which reservations to show")">
+            @foreach (var (option, label) in RangeOptions)
+            {
+                <input type="radio" class="btn-check" name="range" id="range-@option" autocomplete="off"
+                       checked="@(range == option)" @onchange="() => SetRange(option)" />
+                <label class="btn btn-outline-primary btn-sm" for="range-@option">@label</label>
+            }
+            @if (range == Range.Date)
+            {
+                <input type="date" class="form-control form-control-sm" style="width: auto" aria-label="@T("Date")"
+                       value="@pickedDate.ToString("yyyy-MM-dd")" @onchange="OnDatePicked" />
+            }
+        </div>
+
+        <p class="text-muted small mb-2">
+            @(From == To ? Date(From, "dddd d MMMM yyyy") : $"{Date(From, "d MMM")} – {Date(To, "d MMM yyyy")}")
+            · @T("{0} reservation(s)", reservations.Count)
+        </p>
+
+        @if (reservations.Count == 0)
+        {
+            <p>@T("No reservations for these days.")</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>@T("Date")</th><th>@T("Time")</th><th>@T("Players")</th><th>@T("Game")</th><th>@T("Table type")</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in reservations)
+                        {
+                            <tr>
+                                <td class="text-nowrap">
+                                    <a href="@($"admin/bookings?date={b.Date:yyyy-MM-dd}")">@Date(b.Date, "ddd d MMM")</a>
+                                </td>
+                                <td class="text-nowrap">@b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")</td>
+                                <td>
+                                    @if (b.PlayerNames.Count > 0)
+                                    {
+                                        @string.Join(", ", b.PlayerNames.OrderBy(p => p.Position).Select(p => p.Name))
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">@T("{0} players", b.Players)</span>
+                                    }
+                                </td>
+                                <td>@b.Game?.Name</td>
+                                <td>
+                                    @b.GamingTable?.TableType?.Label
+                                    <div class="small text-muted">@b.GamingTable?.Name</div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted">@T("Confirmed reservations only. Pick a date to manage that day's bookings.")</p>
+        }
+    </section>
 }
 
 @code {
+    private enum Range { Today, Tomorrow, Week, Date }
+
+    private static IEnumerable<(Range Option, string Label)> RangeOptions =>
+        [(Range.Today, T("Today")), (Range.Tomorrow, T("Tomorrow")), (Range.Week, T("Next 7 days")), (Range.Date, T("Pick a date"))];
+
+    private DateOnly today;
+    private Range range = Range.Today;
+    private DateOnly pickedDate;
+    private List<Booking> reservations = [];
+
+    private DateOnly From => range switch
+    {
+        Range.Tomorrow => today.AddDays(1),
+        Range.Date => pickedDate,
+        _ => today,
+    };
+
+    private DateOnly To => range switch
+    {
+        Range.Week => today.AddDays(6),
+        _ => From,
+    };
+
     private bool loaded;
     private int bookingsToday, activeGames, outsideHours;
     private List<(string Name, int Count)> activeTables = [];
@@ -63,7 +150,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
+        today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
         await using var db = await DbFactory.CreateDbContextAsync();
 
         bookingsToday = await db.Bookings.CountAsync(b => b.Date == today && b.Status == BookingStatus.Confirmed);
@@ -76,6 +163,37 @@
         activeGames = await db.Games.CountAsync(g => g.IsActive && g.TableType!.IsActive);
         outsideHours = (await ShopSchedule.FindUpcomingOutsideHoursAsync(db, today)).Count;
         todayPeriods = (await ShopSchedule.LoadAsync(db, today, today)).GetOpenPeriods(today);
+        pickedDate = today;
+        await LoadReservations();
         loaded = true;
+    }
+
+    private async Task SetRange(Range option)
+    {
+        range = option;
+        await LoadReservations();
+    }
+
+    private async Task OnDatePicked(ChangeEventArgs e)
+    {
+        if (DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var d))
+        {
+            pickedDate = d;
+            await LoadReservations();
+        }
+    }
+
+    /// <summary>Confirmed bookings in the chosen days, by date and then start time.</summary>
+    private async Task LoadReservations()
+    {
+        var (from, to) = (From, To);
+        await using var db = await DbFactory.CreateDbContextAsync();
+        reservations = (await db.Bookings.AsNoTracking()
+                .Include(b => b.Game).Include(b => b.GamingTable).ThenInclude(t => t!.TableType).Include(b => b.PlayerNames)
+                .Where(b => b.Status == BookingStatus.Confirmed && b.Date >= from && b.Date <= to)
+                .ToListAsync())
+            .OrderBy(b => b.Date).ThenBy(b => b.StartTime).ThenBy(b => b.GamingTable?.Name)
+            .ToList();
     }
 }
