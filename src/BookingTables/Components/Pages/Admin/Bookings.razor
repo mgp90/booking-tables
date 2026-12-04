@@ -1,59 +1,61 @@
 @page "/admin/bookings"
 
-<PageTitle>Bookings · Admin</PageTitle>
+@using System.Globalization
 
-<h1>Bookings</h1>
+<PageTitle>@T("Bookings") · @T("Admin")</PageTitle>
+
+<h1>@T("Bookings")</h1>
 
 <NoticeBar @bind-Value="notice" />
 
 @if (outsideHours.Count > 0)
 {
     <div class="alert alert-warning">
-        <strong>@outsideHours.Count upcoming booking(s) fall outside opening hours</strong> after a schedule change:
+        <strong>@T("{0} upcoming booking(s) fall outside opening hours", outsideHours.Count)</strong> @T("after a schedule change:")
         @foreach (var date in outsideHours.Select(b => b.Date).Distinct().Order())
         {
-            <button class="btn btn-sm btn-link p-0 ms-2" @onclick="() => GoTo(date)">@date.ToString("d MMM")</button>
+            <button class="btn btn-sm btn-link p-0 ms-2" @onclick="() => GoTo(date)">@Date(date, "d MMM")</button>
         }
     </div>
 }
 
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-    <button class="btn btn-outline-secondary" @onclick="() => GoTo(date.AddDays(-1))" aria-label="Previous day">‹</button>
-    <input type="date" class="form-control" style="width: auto" value="@date.ToString("yyyy-MM-dd")" @onchange="OnDateChanged" aria-label="Date" />
-    <button class="btn btn-outline-secondary" @onclick="() => GoTo(date.AddDays(1))" aria-label="Next day">›</button>
-    <button class="btn btn-link" @onclick="() => GoTo(today)">Today</button>
+    <button class="btn btn-outline-secondary" @onclick="() => GoTo(date.AddDays(-1))" aria-label="@T("Previous day")">‹</button>
+    <input type="date" class="form-control" style="width: auto" value="@date.ToString("yyyy-MM-dd")" @onchange="OnDateChanged" aria-label="@T("Date")" />
+    <button class="btn btn-outline-secondary" @onclick="() => GoTo(date.AddDays(1))" aria-label="@T("Next day")">›</button>
+    <button class="btn btn-link" @onclick="() => GoTo(today)">@T("Today")</button>
     <div class="form-check ms-3">
         <input id="show-cancelled" type="checkbox" class="form-check-input" @bind="showCancelled" @bind:after="Load" />
-        <label class="form-check-label" for="show-cancelled">Show cancelled</label>
+        <label class="form-check-label" for="show-cancelled">@T("Show cancelled")</label>
     </div>
 </div>
 
 <p class="text-muted">
-    @date.ToString("dddd d MMMM yyyy") ·
-    @if (openPeriods.Count == 0) { <span class="text-danger">shop closed</span> }
-    else { <span>open @string.Join(", ", openPeriods)</span> }
+    @Date(date, "dddd d MMMM yyyy") ·
+    @if (openPeriods.Count == 0) { <span class="text-danger">@T("shop closed")</span> }
+    else { <span>@T("Open {0}", string.Join(", ", openPeriods))</span> }
 </p>
 
 @if (bookings is null)
 {
-    <p><em>Loading…</em></p>
+    <p><em>@T("Loading…")</em></p>
 }
 else if (bookings.Count == 0)
 {
-    <p>No bookings on this day.</p>
+    <p>@T("No bookings on this day.")</p>
 }
 else
 {
     <table class="table align-middle">
         <thead>
-            <tr><th>Time</th><th>Table</th><th>Game</th><th>Players</th><th>Guest</th><th>Status</th><th></th></tr>
+            <tr><th>@T("Time")</th><th>@T("Table")</th><th>@T("Game")</th><th>@T("Players")</th><th>@T("Guest")</th><th>@T("Status")</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (var b in bookings)
             {
                 <tr class="@(b.IsActive ? "" : "text-muted text-decoration-line-through")">
                     <td class="text-nowrap">@b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")</td>
-                    <td>@b.GamingTable?.Name <span class="small text-muted">(@b.GamingTable?.Type.Label())</span></td>
+                    <td>@b.GamingTable?.Name <span class="small text-muted">(@b.GamingTable?.TableType?.Label)</span></td>
                     <td>@b.Game?.Name</td>
                     <td>@b.Players</td>
                     <td>
@@ -64,28 +66,28 @@ else
                         @switch (b.Status)
                         {
                             case BookingStatus.Confirmed:
-                                <span class="badge text-bg-success">Confirmed</span>
+                                <span class="badge text-bg-success">@T("Confirmed")</span>
                                 break;
                             case BookingStatus.CancelledByGuest:
-                                <span class="badge text-bg-secondary">Cancelled by guest</span>
+                                <span class="badge text-bg-secondary">@T("Cancelled by guest")</span>
                                 break;
                             case BookingStatus.CancelledByAdmin:
-                                <span class="badge text-bg-secondary">Cancelled by shop</span>
+                                <span class="badge text-bg-secondary">@T("Cancelled by shop")</span>
                                 break;
                         }
                         @if (b.IsActive && outsideHours.Any(o => o.Id == b.Id))
                         {
-                            <span class="badge text-bg-warning">Outside hours</span>
+                            <span class="badge text-bg-warning">@T("Outside hours")</span>
                         }
                         @if (b.IsActive && b.GamingTable is { IsActive: false })
                         {
-                            <span class="badge text-bg-warning">Table inactive</span>
+                            <span class="badge text-bg-warning">@T("Table inactive")</span>
                         }
                     </td>
                     <td class="text-end">
                         @if (b.IsActive)
                         {
-                            <button class="btn btn-sm btn-outline-danger" @onclick="() => Cancel(b)">Cancel</button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => Cancel(b)">@T("Cancel")</button>
                         }
                     </td>
                 </tr>
@@ -118,14 +120,14 @@ else
 
     private async Task OnDateChanged(ChangeEventArgs e)
     {
-        if (DateOnly.TryParse(e.Value?.ToString(), out var d)) await GoTo(d);
+        if (DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) await GoTo(d);
     }
 
     private async Task Load()
     {
         await using var db = await DbFactory.CreateDbContextAsync();
         var query = db.Bookings.AsNoTracking()
-            .Include(b => b.Game).Include(b => b.GamingTable).Include(b => b.User)
+            .Include(b => b.Game).Include(b => b.GamingTable).ThenInclude(t => t!.TableType).Include(b => b.User)
             .Where(b => b.Date == date);
         if (!showCancelled) query = query.Where(b => b.Status == BookingStatus.Confirmed);
 
@@ -136,8 +138,8 @@ else
 
     private async Task Cancel(Booking b)
     {
-        var label = $"{b.Game?.Name} on {b.Date:d MMM} at {b.StartTime:HH\\:mm} for {b.User?.Email}";
-        if (!await JS.InvokeAsync<bool>("confirm", $"Cancel {label}?")) return;
+        var label = T("{0} on {1} at {2} for {3}", b.Game?.Name, Date(b.Date, "d MMM"), b.StartTime.ToString("HH:mm"), b.User?.Email);
+        if (!await JS.InvokeAsync<bool>("confirm", T("Cancel {0}?", label))) return;
 
         await using var db = await DbFactory.CreateDbContextAsync();
         var updated = await db.Bookings
@@ -147,8 +149,8 @@ else
                 .SetProperty(x => x.CancelledAtUtc, DateTime.UtcNow));
 
         notice = updated == 1
-            ? Notice.Success($"Cancelled {label}.")
-            : Notice.Warning("That booking was already cancelled.");
+            ? Notice.Success(T("Cancelled {0}.", label))
+            : Notice.Warning(T("That booking was already cancelled."));
         await Load();
     }
 }

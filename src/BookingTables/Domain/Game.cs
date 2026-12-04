@@ -7,22 +7,25 @@ public class Game : IValidatableObject
 {
     public int Id { get; set; }
 
-    [Required, MaxLength(100)]
+    [RequiredField, MaxChars(100)]
     public string Name { get; set; } = "";
 
-    [MaxLength(500)]
+    [MaxChars(500)]
     public string? Description { get; set; }
 
-    public TableType RequiredTableType { get; set; }
+    public int TableTypeId { get; set; }
+
+    /// <summary>The kind of table this game is played on.</summary>
+    public TableType? TableType { get; set; }
 
     /// <summary>How long one session of this game occupies a table.</summary>
-    [Range(15, 720)]
+    [Between(15, 720)]
     public int DurationMinutes { get; set; } = 60;
 
-    [Range(1, 50)]
+    [Between(1, 50)]
     public int MinPlayers { get; set; } = 1;
 
-    [Range(1, 50)]
+    [Between(1, 50)]
     public int MaxPlayers { get; set; } = 4;
 
     /// <summary>Inactive games are hidden from guests but kept for history.</summary>
@@ -34,7 +37,7 @@ public class Game : IValidatableObject
     {
         if (MaxPlayers < MinPlayers)
         {
-            yield return new ValidationResult("Max players must be at least the min players.", [nameof(MaxPlayers)]);
+            yield return new ValidationResult(Text.T("Max players must be at least the min players."), [nameof(MaxPlayers)]);
         }
     }
 }

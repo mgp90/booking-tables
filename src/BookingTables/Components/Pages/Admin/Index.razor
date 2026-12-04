@@ -1,8 +1,8 @@
 @page "/admin"
 
-<PageTitle>Admin</PageTitle>
+<PageTitle>@T("Admin")</PageTitle>
 
-<h1>Shop admin</h1>
+<h1>@T("Shop admin")</h1>
 
 @if (loaded)
 {
@@ -10,25 +10,25 @@
         <div class="col-sm-6 col-lg-3">
             <a href="admin/bookings" class="card text-decoration-none h-100">
                 <div class="card-body">
-                    <div class="text-muted small">Bookings today</div>
+                    <div class="text-muted small">@T("Bookings today")</div>
                     <div class="display-6">@bookingsToday</div>
-                    <div class="small">@(todayPeriods.Count == 0 ? "Closed today" : "Open " + string.Join(", ", todayPeriods))</div>
+                    <div class="small">@(todayPeriods.Count == 0 ? T("Closed today") : T("Open {0}", string.Join(", ", todayPeriods)))</div>
                 </div>
             </a>
         </div>
         <div class="col-sm-6 col-lg-3">
             <a href="admin/tables" class="card text-decoration-none h-100">
                 <div class="card-body">
-                    <div class="text-muted small">Active tables</div>
-                    <div class="display-6">@(highTables + lowTables)</div>
-                    <div class="small">@highTables high · @lowTables low</div>
+                    <div class="text-muted small">@T("Active tables")</div>
+                    <div class="display-6">@activeTables.Sum(t => t.Count)</div>
+                    <div class="small">@string.Join(" · ", activeTables.Select(t => $"{t.Count} {t.Name.ToLowerInvariant()}"))</div>
                 </div>
             </a>
         </div>
         <div class="col-sm-6 col-lg-3">
             <a href="admin/games" class="card text-decoration-none h-100">
                 <div class="card-body">
-                    <div class="text-muted small">Games guests can book</div>
+                    <div class="text-muted small">@T("Games guests can book")</div>
                     <div class="display-6">@activeGames</div>
                 </div>
             </a>
@@ -36,25 +36,29 @@
         <div class="col-sm-6 col-lg-3">
             <a href="admin/bookings" class="card text-decoration-none h-100 @(outsideHours > 0 ? "border-warning" : "")">
                 <div class="card-body">
-                    <div class="text-muted small">Upcoming bookings outside hours</div>
+                    <div class="text-muted small">@T("Upcoming bookings outside hours")</div>
                     <div class="display-6">@outsideHours</div>
                 </div>
             </a>
         </div>
     </div>
 
-    @if (highTables + lowTables == 0 || activeGames == 0)
+    @if (activeTables.Count == 0 || activeGames == 0)
     {
         <div class="alert alert-info">
-            To get started, add your <a href="admin/tables">tables</a> and <a href="admin/games">games</a>,
-            then check the <a href="admin/schedule">opening hours</a> and <a href="admin/settings">booking rules</a>.
+            @T("To get started:")
+            <a href="admin/tables">@T("add your tables")</a>,
+            <a href="admin/games">@T("add your games")</a>,
+            @T("then check") <a href="admin/schedule">@T("the opening hours")</a>
+            @T("and") <a href="admin/settings">@T("the booking rules")</a>.
         </div>
     }
 }
 
 @code {
     private bool loaded;
-    private int bookingsToday, highTables, lowTables, activeGames, outsideHours;
+    private int bookingsToday, activeGames, outsideHours;
+    private List<(string Name, int Count)> activeTables = [];
     private IReadOnlyList<TimeRange> todayPeriods = [];
 
     protected override async Task OnInitializedAsync()
@@ -63,9 +67,13 @@
         await using var db = await DbFactory.CreateDbContextAsync();
 
         bookingsToday = await db.Bookings.CountAsync(b => b.Date == today && b.Status == BookingStatus.Confirmed);
-        highTables = await db.GamingTables.CountAsync(t => t.IsActive && t.Type == TableType.High);
-        lowTables = await db.GamingTables.CountAsync(t => t.IsActive && t.Type == TableType.Low);
-        activeGames = await db.Games.CountAsync(g => g.IsActive);
+        activeTables = (await db.GamingTables
+                .Where(t => t.IsActive && t.TableType!.IsActive)
+                .GroupBy(t => t.TableType!.Name)
+                .Select(g => new { g.Key, Count = g.Count() })
+                .ToListAsync())
+            .OrderBy(x => x.Key).Select(x => (x.Key, x.Count)).ToList();
+        activeGames = await db.Games.CountAsync(g => g.IsActive && g.TableType!.IsActive);
         outsideHours = (await ShopSchedule.FindUpcomingOutsideHoursAsync(db, today)).Count;
         todayPeriods = (await ShopSchedule.LoadAsync(db, today, today)).GetOpenPeriods(today);
         loaded = true;

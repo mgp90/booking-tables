@@ -19,7 +19,7 @@ public class WeeklyOpeningHours : IValidatableObject
     {
         if (IsOpen && CloseTime <= OpenTime)
         {
-            yield return new ValidationResult($"{DayOfWeek}: closing time must be after opening time.", [nameof(CloseTime)]);
+            yield return new ValidationResult(Text.T("{0}: closing time must be after opening time.", Text.DayName(DayOfWeek)), [nameof(CloseTime)]);
         }
     }
 }
@@ -38,7 +38,7 @@ public class ClosingBreak : IValidatableObject
 
     public TimeOnly EndTime { get; set; } = new(16, 0);
 
-    [MaxLength(100)]
+    [MaxChars(100)]
     public string? Reason { get; set; }
 
     public bool AppliesTo(DayOfWeek day) => DayOfWeek is null || DayOfWeek == day;
@@ -47,7 +47,7 @@ public class ClosingBreak : IValidatableObject
     {
         if (EndTime <= StartTime)
         {
-            yield return new ValidationResult("The break must end after it starts.", [nameof(EndTime)]);
+            yield return new ValidationResult(Text.T("The break must end after it starts."), [nameof(EndTime)]);
         }
     }
 }
@@ -69,7 +69,7 @@ public class SpecialDay : IValidatableObject
 
     public TimeOnly? CloseTime { get; set; }
 
-    [MaxLength(200)]
+    [MaxChars(200)]
     public string? Reason { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -81,11 +81,11 @@ public class SpecialDay : IValidatableObject
 
         if (OpenTime.HasValue != CloseTime.HasValue)
         {
-            yield return new ValidationResult("Give both opening and closing time, or neither to use the weekly hours.", [nameof(OpenTime), nameof(CloseTime)]);
+            yield return new ValidationResult(Text.T("Give both opening and closing time, or neither to use the weekly hours."), [nameof(OpenTime), nameof(CloseTime)]);
         }
         else if (OpenTime.HasValue && CloseTime <= OpenTime)
         {
-            yield return new ValidationResult("Closing time must be after opening time.", [nameof(CloseTime)]);
+            yield return new ValidationResult(Text.T("Closing time must be after opening time."), [nameof(CloseTime)]);
         }
     }
 }

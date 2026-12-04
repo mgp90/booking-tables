@@ -13,10 +13,10 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Books_the_smallest_table_that_fits()
     {
-        var big = shop.AddTable(TableType.Low, capacity: 8, name: "Big");
-        var small = shop.AddTable(TableType.Low, capacity: 4, name: "Small");
-        shop.AddTable(TableType.High, capacity: 2, name: "High");
-        var game = shop.AddGame(TableType.Low, maxPlayers: 8);
+        var big = shop.AddTable(TableType.LowId, capacity: 8, name: "Big");
+        var small = shop.AddTable(TableType.LowId, capacity: 4, name: "Small");
+        shop.AddTable(TableType.HighId, capacity: 2, name: "High");
+        var game = shop.AddGame(TableType.LowId, maxPlayers: 8);
         var guest = shop.AddGuest();
 
         var two = await shop.Book(guest, game, Tuesday, 12, players: 2);
@@ -32,8 +32,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Same_table_cannot_be_booked_twice_at_overlapping_times()
     {
-        shop.AddTable(TableType.High);
-        var game = shop.AddGame(TableType.High, minutes: 60);
+        shop.AddTable(TableType.HighId);
+        var game = shop.AddGame(TableType.HighId, minutes: 60);
         var a = shop.AddGuest("a");
         var b = shop.AddGuest("b");
 
@@ -45,8 +45,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Other_table_type_is_never_used()
     {
-        shop.AddTable(TableType.High);
-        var lowGame = shop.AddGame(TableType.Low);
+        shop.AddTable(TableType.HighId);
+        var lowGame = shop.AddGame(TableType.LowId);
 
         var result = await shop.Book(shop.AddGuest(), lowGame, Tuesday, 12);
 
@@ -56,8 +56,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Cannot_book_across_a_closing_break()
     {
-        shop.AddTable(TableType.Low);
-        var game = shop.AddGame(TableType.Low, minutes: 120);
+        shop.AddTable(TableType.LowId);
+        var game = shop.AddGame(TableType.LowId, minutes: 120);
         shop.Change(db => db.ClosingBreaks.Add(new ClosingBreak { StartTime = new(14, 0), EndTime = new(16, 0) }));
         var guest = shop.AddGuest();
 
@@ -68,8 +68,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Cannot_book_on_a_closed_special_day()
     {
-        shop.AddTable(TableType.Low);
-        var game = shop.AddGame(TableType.Low);
+        shop.AddTable(TableType.LowId);
+        var game = shop.AddGame(TableType.LowId);
         shop.Change(db => db.SpecialDays.Add(new SpecialDay { Date = Tuesday, IsOpen = false }));
 
         Assert.False((await shop.Book(shop.AddGuest(), game, Tuesday, 12)).Succeeded);
@@ -78,8 +78,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Respects_notice_and_how_far_ahead()
     {
-        shop.AddTable(TableType.Low);
-        var game = shop.AddGame(TableType.Low);
+        shop.AddTable(TableType.LowId);
+        var game = shop.AddGame(TableType.LowId);
         var guest = shop.AddGuest();
         // Clock is Monday 08:00; defaults: 1 hour notice, 30 days ahead.
 
@@ -91,8 +91,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Players_must_be_within_game_limits()
     {
-        shop.AddTable(TableType.Low, capacity: 8);
-        var game = shop.AddGame(TableType.Low, minPlayers: 3, maxPlayers: 5);
+        shop.AddTable(TableType.LowId, capacity: 8);
+        var game = shop.AddGame(TableType.LowId, minPlayers: 3, maxPlayers: 5);
         var guest = shop.AddGuest();
 
         Assert.False((await shop.Book(guest, game, Tuesday, 12, players: 2)).Succeeded);
@@ -103,8 +103,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Guest_is_limited_to_max_upcoming_bookings()
     {
-        shop.AddTable(TableType.Low);
-        var game = shop.AddGame(TableType.Low);
+        shop.AddTable(TableType.LowId);
+        var game = shop.AddGame(TableType.LowId);
         shop.Change(db => db.BookingSettings.Single().MaxActiveBookingsPerGuest = 2);
         var guest = shop.AddGuest();
 
@@ -116,8 +116,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Cancel_is_refused_inside_the_cutoff()
     {
-        shop.AddTable(TableType.Low);
-        var game = shop.AddGame(TableType.Low);
+        shop.AddTable(TableType.LowId);
+        var game = shop.AddGame(TableType.LowId);
         var guest = shop.AddGuest();
         var soon = (await shop.Book(guest, game, TestShop.Monday, 10)).Booking!; // 2 h away, cutoff is 2 h
         var later = (await shop.Book(guest, game, Tuesday, 10)).Booking!;
@@ -133,8 +133,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Guest_cannot_cancel_someone_elses_booking()
     {
-        shop.AddTable(TableType.Low);
-        var game = shop.AddGame(TableType.Low);
+        shop.AddTable(TableType.LowId);
+        var game = shop.AddGame(TableType.LowId);
         var booking = (await shop.Book(shop.AddGuest("owner"), game, Tuesday, 10)).Booking!;
 
         Assert.False((await shop.Service.CancelAsync(shop.AddGuest("other"), booking.Id)).Succeeded);
@@ -143,8 +143,8 @@ public class BookingServiceTests : IDisposable
     [Fact]
     public async Task Changing_a_booking_can_overlap_its_own_old_time()
     {
-        var table = shop.AddTable(TableType.Low);
-        var game = shop.AddGame(TableType.Low);
+        var table = shop.AddTable(TableType.LowId);
+        var game = shop.AddGame(TableType.LowId);
         var guest = shop.AddGuest();
         var booking = (await shop.Book(guest, game, Tuesday, 12)).Booking!;
 
@@ -159,10 +159,60 @@ public class BookingServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Hidden_table_type_cannot_be_booked()
+    {
+        shop.AddTable(TableType.LowId);
+        var game = shop.AddGame(TableType.LowId);
+        var guest = shop.AddGuest();
+        shop.Change(db => db.TableTypes.Single(t => t.Id == TableType.LowId).IsActive = false);
+
+        Assert.False((await shop.Book(guest, game, Tuesday, 12)).Succeeded);
+
+        shop.Change(db => db.TableTypes.Single(t => t.Id == TableType.LowId).IsActive = true);
+        Assert.True((await shop.Book(guest, game, Tuesday, 12)).Succeeded);
+    }
+
+    [Fact]
+    public async Task New_table_type_works_like_the_built_in_ones()
+    {
+        var type = new TableType { Name = "Big round", Description = "seated, 8" };
+        shop.Change(db => db.TableTypes.Add(type));
+        var table = shop.AddTable(type.Id, capacity: 8);
+        shop.AddTable(TableType.LowId, capacity: 8);
+        var game = shop.AddGame(type.Id, maxPlayers: 8);
+
+        var result = await shop.Book(shop.AddGuest(), game, Tuesday, 12, players: 6);
+
+        Assert.True(result.Succeeded, result.Error);
+        Assert.Equal(table.Id, result.Booking!.GamingTableId);
+    }
+
+    [Fact]
+    public void A_table_type_in_use_cannot_be_deleted()
+    {
+        shop.AddTable(TableType.HighId);
+
+        Assert.Throws<DbUpdateException>(() =>
+            shop.Change(db => db.TableTypes.Remove(db.TableTypes.Single(t => t.Id == TableType.HighId))));
+    }
+
+    [Theory]
+    [InlineData("High 1", "High 2")]
+    [InlineData("High 9", "High 10")]
+    [InlineData("Window", "Window 2")]
+    [InlineData("T1", "T3")] // T2 is taken
+    public void Duplicate_gets_the_next_free_name(string original, string expected)
+    {
+        var taken = new HashSet<string>(["High 1", "High 9", "Window", "T1", "T2"], StringComparer.OrdinalIgnoreCase);
+
+        Assert.Equal(expected, BookingTables.Components.Pages.Admin.Tables.NextFreeName(original, taken));
+    }
+
+    [Fact]
     public async Task Slots_show_when_every_table_is_taken()
     {
-        shop.AddTable(TableType.High);
-        var game = shop.AddGame(TableType.High, minutes: 60);
+        shop.AddTable(TableType.HighId);
+        var game = shop.AddGame(TableType.HighId, minutes: 60);
         await shop.Book(shop.AddGuest(), game, Tuesday, 12);
 
         var slots = await shop.Service.GetSlotsAsync(game.Id, Tuesday, players: 2);

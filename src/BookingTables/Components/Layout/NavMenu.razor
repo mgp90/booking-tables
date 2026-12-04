@@ -9,59 +9,64 @@
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<input type="checkbox" title="@T("Navigation menu")" class="navbar-toggler" />
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                <span class="icon icon-home" aria-hidden="true"></span> @T("Home")
             </NavLink>
         </div>
 
         <AuthorizeView>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="book">
-                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Book a table
+                    <span class="icon icon-book" aria-hidden="true"></span> @T("Book a table")
                 </NavLink>
             </div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="my-bookings">
-                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> My bookings
+                    <span class="icon icon-my-bookings" aria-hidden="true"></span> @T("My bookings")
                 </NavLink>
             </div>
         </AuthorizeView>
 
         <AuthorizeView Roles="@Roles.Admin">
-            <div class="nav-section px-3 mt-3">Admin</div>
+            <div class="nav-section px-3 mt-3">@T("Admin")</div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="admin" Match="NavLinkMatch.All">
-                    <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Overview
+                    <span class="icon icon-overview" aria-hidden="true"></span> @T("Overview")
                 </NavLink>
             </div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="admin/bookings">
-                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Bookings
+                    <span class="icon icon-bookings" aria-hidden="true"></span> @T("Bookings")
                 </NavLink>
             </div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="admin/tables">
-                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Tables
+                    <span class="icon icon-tables" aria-hidden="true"></span> @T("Tables")
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="admin/table-types">
+                    <span class="icon icon-table-types" aria-hidden="true"></span> @T("Table types")
                 </NavLink>
             </div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="admin/games">
-                    <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Games
+                    <span class="icon icon-games" aria-hidden="true"></span> @T("Games")
                 </NavLink>
             </div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="admin/schedule">
-                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Opening hours
+                    <span class="icon icon-hours" aria-hidden="true"></span> @T("Opening hours")
                 </NavLink>
             </div>
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="admin/settings">
-                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Booking rules
+                    <span class="icon icon-rules" aria-hidden="true"></span> @T("Booking rules")
                 </NavLink>
             </div>
             <hr class="mx-3 text-secondary" />
@@ -71,7 +76,7 @@
             <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Account/Manage">
-                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
+                        <span class="icon icon-account" aria-hidden="true"></span> @context.User.Identity?.Name
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">
@@ -79,7 +84,7 @@
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@currentUrl" />
                         <button type="submit" class="nav-link">
-                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
+                            <span class="icon icon-logout" aria-hidden="true"></span> @T("Log out")
                         </button>
                     </form>
                 </div>
@@ -87,12 +92,12 @@
             <NotAuthorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Account/Register">
-                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
+                        <span class="icon icon-register" aria-hidden="true"></span> @T("Register")
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Account/Login">
-                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
+                        <span class="icon icon-login" aria-hidden="true"></span> @T("Log in")
                     </NavLink>
                 </div>
             </NotAuthorized>

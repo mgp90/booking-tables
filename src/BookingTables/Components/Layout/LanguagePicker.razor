@@ -1,0 +1,40 @@
+@using System.Globalization
+@implements IDisposable
+@inject NavigationManager Navigation
+
+@* A plain form, so it works on every page: choosing a language reloads the page in that language. *@
+<form method="get" action="culture/set" class="d-flex align-items-center gap-2">
+    <input type="hidden" name="redirectUri" value="@redirectUri" />
+    <label for="language-picker" class="small text-muted mb-0">@T("Language")</label>
+    <select id="language-picker" name="culture" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+        @foreach (var (lang, name) in Languages)
+        {
+            <option value="@lang" lang="@lang" selected="@(lang == current)">@name</option>
+        }
+    </select>
+    <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">OK</button></noscript>
+</form>
+
+@code {
+    // Each language is listed in its own language, so people can find theirs.
+    private static readonly (string Lang, string Name)[] Languages = [("en", "English"), ("es", "Español")];
+
+    private readonly string current = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    private string redirectUri = "/";
+
+    protected override void OnInitialized()
+    {
+        redirectUri = CurrentPath(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        redirectUri = CurrentPath(e.Location);
+        StateHasChanged();
+    }
+
+    private string CurrentPath(string uri) => "/" + Navigation.ToBaseRelativePath(uri);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

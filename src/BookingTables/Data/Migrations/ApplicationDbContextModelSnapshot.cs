@@ -221,10 +221,12 @@ namespace BookingTables.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("RequiredTableType")
+                    b.Property<int>("TableTypeId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TableTypeId");
 
                     b.ToTable("Games");
                 });
@@ -246,10 +248,12 @@ namespace BookingTables.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("Type")
+                    b.Property<int>("TableTypeId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TableTypeId");
 
                     b.ToTable("GamingTables");
                 });
@@ -282,6 +286,48 @@ namespace BookingTables.Migrations
                         .IsUnique();
 
                     b.ToTable("SpecialDays");
+                });
+
+            modelBuilder.Entity("BookingTables.Domain.TableType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("TableTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "standing",
+                            IsActive = true,
+                            Name = "High"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "seated",
+                            IsActive = true,
+                            Name = "Low"
+                        });
                 });
 
             modelBuilder.Entity("BookingTables.Domain.WeeklyOpeningHours", b =>
@@ -539,6 +585,28 @@ namespace BookingTables.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BookingTables.Domain.Game", b =>
+                {
+                    b.HasOne("BookingTables.Domain.TableType", "TableType")
+                        .WithMany("Games")
+                        .HasForeignKey("TableTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TableType");
+                });
+
+            modelBuilder.Entity("BookingTables.Domain.GamingTable", b =>
+                {
+                    b.HasOne("BookingTables.Domain.TableType", "TableType")
+                        .WithMany("Tables")
+                        .HasForeignKey("TableTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TableType");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -644,6 +712,13 @@ namespace BookingTables.Migrations
             modelBuilder.Entity("BookingTables.Domain.GamingTable", b =>
                 {
                     b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("BookingTables.Domain.TableType", b =>
+                {
+                    b.Navigation("Games");
+
+                    b.Navigation("Tables");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @using Microsoft.EntityFrameworkCore
 @using BookingTables.Data
 @using BookingTables.Domain
@@ -6,26 +6,26 @@
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject TimeProvider Clock
 
-<PageTitle>Book a gaming table</PageTitle>
+<PageTitle>@T("Book a gaming table")</PageTitle>
 
 <div class="py-4">
-    <h1 class="display-5">Book a gaming table</h1>
-    <p class="lead">Space is limited, so pick your game, day and time and we'll keep a table for you.</p>
+    <h1 class="display-5">@T("Book a gaming table")</h1>
+    <p class="lead">@T("Space is limited, so pick your game, day and time and we'll keep a table for you.")</p>
     <AuthorizeView>
         <Authorized>
-            <a href="book" class="btn btn-primary btn-lg">Book a table</a>
-            <a href="my-bookings" class="btn btn-outline-secondary btn-lg">My bookings</a>
+            <a href="book" class="btn btn-primary btn-lg">@T("Book a table")</a>
+            <a href="my-bookings" class="btn btn-outline-secondary btn-lg">@T("My bookings")</a>
         </Authorized>
         <NotAuthorized>
-            <a href="Account/Login?ReturnUrl=%2Fbook" class="btn btn-primary btn-lg">Log in to book</a>
-            <a href="Account/Register?ReturnUrl=%2Fbook" class="btn btn-outline-secondary btn-lg">Create an account</a>
+            <a href="Account/Login?ReturnUrl=%2Fbook" class="btn btn-primary btn-lg">@T("Log in to book")</a>
+            <a href="Account/Register?ReturnUrl=%2Fbook" class="btn btn-outline-secondary btn-lg">@T("Create an account")</a>
         </NotAuthorized>
     </AuthorizeView>
 </div>
 
 @if (games is { Count: > 0 })
 {
-    <h2 class="h4 mt-4">Games</h2>
+    <h2 class="h4 mt-4">@T("Games")</h2>
     <div class="row g-3 mb-4">
         @foreach (var g in games)
         {
@@ -37,7 +37,7 @@
                         {
                             <div class="small text-muted mb-2">@g.Description</div>
                         }
-                        <div class="small">@Format.Duration(g.DurationMinutes) · @(g.MinPlayers == g.MaxPlayers ? $"{g.MinPlayers}" : $"{g.MinPlayers}–{g.MaxPlayers}") players · @g.RequiredTableType.Label().ToLowerInvariant() table</div>
+                        <div class="small">@Format.Duration(g.DurationMinutes) · @T("{0} players", g.MinPlayers == g.MaxPlayers ? $"{g.MinPlayers}" : $"{g.MinPlayers}–{g.MaxPlayers}") · @T("{0} table", g.TableType?.Label.ToLowerInvariant())</div>
                     </div>
                 </div>
             </div>
@@ -47,13 +47,13 @@
 
 @if (week.Count > 0)
 {
-    <h2 class="h4">Opening hours this week</h2>
+    <h2 class="h4">@T("Opening hours this week")</h2>
     <ul class="list-group" style="max-width: 28rem">
         @foreach (var (date, periods) in week)
         {
             <li class="list-group-item d-flex justify-content-between">
-                <span>@date.ToString("dddd d MMM")</span>
-                <span class="@(periods.Count == 0 ? "text-danger" : "")">@(periods.Count == 0 ? "Closed" : string.Join(", ", periods))</span>
+                <span>@Date(date, "dddd d MMM")</span>
+                <span class="@(periods.Count == 0 ? "text-danger" : "")">@(periods.Count == 0 ? T("Closed") : string.Join(", ", periods))</span>
             </li>
         }
     </ul>
@@ -67,7 +67,7 @@
     {
         var today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
         await using var db = await DbFactory.CreateDbContextAsync();
-        games = await db.Games.AsNoTracking().Where(g => g.IsActive).OrderBy(g => g.Name).ToListAsync();
+        games = await db.Games.AsNoTracking().Include(g => g.TableType).Where(g => g.IsActive && g.TableType!.IsActive).OrderBy(g => g.Name).ToListAsync();
         var schedule = await ShopSchedule.LoadAsync(db, today, today.AddDays(6));
         week = Enumerable.Range(0, 7).Select(i => today.AddDays(i)).Select(d => (d, schedule.GetOpenPeriods(d))).ToList();
     }

@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" data-theme="@theme" data-bs-theme="@Themes.BootstrapMode(theme)">
 
 <head>
     <meta charset="utf-8" />
@@ -11,6 +11,18 @@
     <link rel="stylesheet" href="@Assets["BookingTables.styles.css"]" />
     <ImportMap />
     <link rel="icon" type="image/png" href="favicon.png" />
+    @* The Automatic theme follows the device's light or dark setting. Runs before the page paints. *@
+    <script>
+        (function () {
+            var dark = matchMedia("(prefers-color-scheme: dark)");
+            window.applyAutoTheme = function () {
+                var html = document.documentElement;
+                if (html.dataset.theme === "auto") html.setAttribute("data-bs-theme", dark.matches ? "dark" : "light");
+            };
+            applyAutoTheme();
+            dark.addEventListener("change", applyAutoTheme);
+        })();
+    </script>
     <HeadOutlet @rendermode="PageRenderMode" />
 </head>
 
@@ -18,7 +30,7 @@
     <Routes @rendermode="PageRenderMode" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
-    <script src="@Assets["Components/Account/Shared/PasskeySubmit.razor.js"]" type="module"></script>
+    <script>Blazor.addEventListener("enhancedload", applyAutoTheme);</script>
 </body>
 
 </html>
@@ -26,6 +38,10 @@
 @code {
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
+
+    private string theme = Themes.Automatic;
+
+    protected override void OnInitialized() => theme = Themes.Current(HttpContext);
 
     private IComponentRenderMode? PageRenderMode =>
         HttpContext.AcceptsInteractiveRouting() ? InteractiveServer : null;

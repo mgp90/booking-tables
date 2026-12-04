@@ -1,43 +1,52 @@
 @page "/admin/tables"
+@using System.Text.RegularExpressions
 
-<PageTitle>Tables · Admin</PageTitle>
+<PageTitle>@T("Tables") · @T("Admin")</PageTitle>
 
-<h1>Tables</h1>
+<h1>@T("Tables")</h1>
 <p class="text-muted">
-    Active: @ActiveCount(TableType.High) high (standing) · @ActiveCount(TableType.Low) low (seated)
+    @T("Active:") @(ActiveSummary() is { Length: > 0 } summary ? summary : T("none"))
+    · <a href="admin/table-types">@T("Manage table types")</a>
 </p>
 
 <NoticeBar @bind-Value="notice" />
 
 @if (tables is null)
 {
-    <p><em>Loading…</em></p>
+    <p><em>@T("Loading…")</em></p>
 }
 else if (tables.Count == 0)
 {
-    <p>No tables yet. Add the first one below.</p>
+    <p>@T("No tables yet. Add the first one below.")</p>
 }
 else
 {
     <table class="table align-middle">
         <thead>
-            <tr><th>Name</th><th>Type</th><th>Capacity</th><th>Status</th><th></th></tr>
+            <tr><th>@T("Name")</th><th>@T("Type")</th><th>@T("Capacity")</th><th>@T("Status")</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (var t in tables)
             {
                 <tr class="@(t.IsActive ? "" : "text-muted")">
                     <td>@t.Name</td>
-                    <td>@t.Type.Label()</td>
-                    <td>@t.Capacity players</td>
                     <td>
-                        @if (t.IsActive) { <span class="badge text-bg-success">Active</span> }
-                        else { <span class="badge text-bg-secondary">Inactive</span> }
+                        @t.TableType?.Label
+                        @if (t.TableType is { IsActive: false })
+                        {
+                            <div class="small text-warning-emphasis">⚠ @T("Type is hidden, so this table can't be booked.")</div>
+                        }
+                    </td>
+                    <td>@T("{0} players", t.Capacity)</td>
+                    <td>
+                        @if (t.IsActive) { <span class="badge text-bg-success">@T("Active")</span> }
+                        else { <span class="badge text-bg-secondary">@T("Inactive")</span> }
                     </td>
                     <td class="text-end text-nowrap">
-                        <button class="btn btn-sm btn-outline-primary" @onclick="() => Edit(t)">Edit</button>
-                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleActive(t)">@(t.IsActive ? "Deactivate" : "Activate")</button>
-                        <button class="btn btn-sm btn-outline-danger" @onclick="() => Delete(t)">Delete</button>
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => Edit(t)">@T("Edit")</button>
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => Duplicate(t)" title="@T("Add a copy of this table with the next free name")" aria-label="@T("Duplicate {0}", t.Name)">@T("Duplicate")</button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleActive(t)">@(t.IsActive ? T("Deactivate") : T("Activate"))</button>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => Delete(t)">@T("Delete")</button>
                     </td>
                 </tr>
             }
@@ -47,35 +56,44 @@ else
 
 <div class="card mt-4" style="max-width: 32rem">
     <div class="card-body">
-        <h2 class="h5 card-title">@(editing.Id == 0 ? "Add a table" : $"Edit {originalName}")</h2>
+        <h2 class="h5 card-title">@(editing.Id == 0 ? T("Add a table") : T("Edit {0}", originalName))</h2>
         <EditForm Model="editing" OnValidSubmit="Save">
             <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" />
             <div class="mb-3">
-                <label class="form-label" for="name">Name</label>
-                <InputText id="name" class="form-control" @bind-Value="editing.Name" placeholder="e.g. High 1" />
+                <label class="form-label" for="name">@T("Name")</label>
+                <InputText id="name" class="form-control" @bind-Value="editing.Name" placeholder="@T("e.g. High 1")" />
+                <ValidationMessage For="() => editing.Name" class="text-danger" />
             </div>
             <div class="mb-3">
-                <label class="form-label" for="type">Type</label>
-                <InputSelect id="type" class="form-select" @bind-Value="editing.Type">
-                    @foreach (var type in Enum.GetValues<TableType>())
+                <label class="form-label" for="type">@T("Type")</label>
+                <InputSelect id="type" class="form-select" @bind-Value="editing.TableTypeId">
+                    @if (editing.TableTypeId == 0)
                     {
-                        <option value="@type">@type.Label()</option>
+                        <option value="0" disabled>@T("Choose a type")</option>
+                    }
+                    @foreach (var type in types.Where(t => t.IsActive || t.Id == editing.TableTypeId))
+                    {
+                        <option value="@type.Id">@type.Label@(type.IsActive ? "" : " " + T("(hidden)"))</option>
                     }
                 </InputSelect>
+                @if (!types.Any(t => t.IsActive))
+                {
+                    <div class="form-text"><a href="admin/table-types">@T("Add a table type first.")</a></div>
+                }
             </div>
             <div class="mb-3">
-                <label class="form-label" for="capacity">Capacity (players)</label>
+                <label class="form-label" for="capacity">@T("Capacity (players)")</label>
                 <InputNumber id="capacity" class="form-control" @bind-Value="editing.Capacity" />
+                <ValidationMessage For="() => editing.Capacity" class="text-danger" />
             </div>
             <div class="form-check mb-3">
                 <InputCheckbox id="active" class="form-check-input" @bind-Value="editing.IsActive" />
-                <label class="form-check-label" for="active">Active (can be booked)</label>
+                <label class="form-check-label" for="active">@T("Active (can be booked)")</label>
             </div>
-            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="submit" class="btn btn-primary">@T("Save")</button>
             @if (editing.Id != 0)
             {
-                <button type="button" class="btn btn-link" @onclick="New">Cancel</button>
+                <button type="button" class="btn btn-link" @onclick="New">@T("Cancel")</button>
             }
         </EditForm>
     </div>
@@ -83,28 +101,36 @@ else
 
 @code {
     private List<GamingTable>? tables;
-    private GamingTable editing = NewTable();
+    private List<TableType> types = [];
+    private GamingTable editing = new();
     private string originalName = "";
     private Notice? notice;
 
-    protected override Task OnInitializedAsync() => Load();
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+        New();
+    }
 
     private async Task Load()
     {
         await using var db = await DbFactory.CreateDbContextAsync();
-        tables = await db.GamingTables.OrderBy(t => t.Type).ThenBy(t => t.Name).ToListAsync();
+        types = await db.TableTypes.OrderBy(t => t.Name).ToListAsync();
+        tables = await db.GamingTables.Include(t => t.TableType)
+            .OrderBy(t => t.TableType!.Name).ThenBy(t => t.Name).ToListAsync();
     }
 
-    private int ActiveCount(TableType type) => tables?.Count(t => t.IsActive && t.Type == type) ?? 0;
+    private string ActiveSummary() => string.Join(" · ", (tables ?? [])
+        .Where(t => t.IsActive && t.TableType is { IsActive: true })
+        .GroupBy(t => t.TableType!.Label)
+        .Select(g => $"{g.Count()} {g.Key.ToLowerInvariant()}"));
 
-    private static GamingTable NewTable() => new() { Type = TableType.High, Capacity = 4, IsActive = true };
-
-    private void New() => editing = NewTable();
+    private void New() => editing = new GamingTable { TableTypeId = types.FirstOrDefault(t => t.IsActive)?.Id ?? 0, Capacity = 4, IsActive = true };
 
     private void Edit(GamingTable t)
     {
         // Edit a copy so the list doesn't change until the save succeeds.
-        editing = new GamingTable { Id = t.Id, Name = t.Name, Type = t.Type, Capacity = t.Capacity, IsActive = t.IsActive };
+        editing = new GamingTable { Id = t.Id, Name = t.Name, TableTypeId = t.TableTypeId, Capacity = t.Capacity, IsActive = t.IsActive };
         originalName = t.Name;
     }
 
@@ -112,9 +138,14 @@ else
     {
         await using var db = await DbFactory.CreateDbContextAsync();
         var name = editing.Name.Trim();
+        if (!await db.TableTypes.AnyAsync(t => t.Id == editing.TableTypeId))
+        {
+            notice = Notice.Error(T("Choose a table type."));
+            return;
+        }
         if (await db.GamingTables.AnyAsync(t => t.Name == name && t.Id != editing.Id))
         {
-            notice = Notice.Error($"There is already a table called \"{name}\".");
+            notice = Notice.Error(T("There is already a table called “{0}”.", name));
             return;
         }
 
@@ -123,10 +154,34 @@ else
         if (isNew) db.GamingTables.Add(editing); else db.GamingTables.Update(editing);
         await db.SaveChangesAsync();
 
-        notice = Notice.Success(isNew ? $"Table \"{name}\" added." : $"Table \"{name}\" saved.");
+        notice = Notice.Success(isNew ? T("Table “{0}” added.", name) : T("Table “{0}” saved.", name));
         if (!editing.IsActive) await WarnAboutUpcoming(db, editing);
         New();
         await Load();
+    }
+
+    /// <summary>Adds a copy of the table (same type, capacity and status) under the next free name.</summary>
+    private async Task Duplicate(GamingTable t)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var taken = (await db.GamingTables.Select(x => x.Name).ToListAsync()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var copy = new GamingTable { Name = NextFreeName(t.Name, taken), TableTypeId = t.TableTypeId, Capacity = t.Capacity, IsActive = t.IsActive };
+        db.GamingTables.Add(copy);
+        await db.SaveChangesAsync();
+
+        notice = Notice.Success(T("Table “{0}” added as a copy of “{1}”.", copy.Name, t.Name));
+        await Load();
+    }
+
+    /// <summary>"High 1" becomes "High 2" (or the next number not in use); names without a number get " 2", " 3"…</summary>
+    internal static string NextFreeName(string name, ISet<string> taken)
+    {
+        var match = Regex.Match(name, @"^(.*?)(\d+)$");
+        var stem = match.Success ? match.Groups[1].Value : name + " ";
+        var n = match.Success ? int.Parse(match.Groups[2].Value) + 1 : 2;
+        string Candidate() => $"{stem[..Math.Min(stem.Length, 50 - n.ToString().Length)]}{n}";
+        while (taken.Contains(Candidate())) n++;
+        return Candidate();
     }
 
     private async Task ToggleActive(GamingTable t)
@@ -137,24 +192,24 @@ else
         entity.IsActive = !entity.IsActive;
         await db.SaveChangesAsync();
 
-        notice = Notice.Success($"Table \"{entity.Name}\" {(entity.IsActive ? "activated" : "deactivated")}.");
+        notice = Notice.Success(entity.IsActive ? T("Table “{0}” activated.", entity.Name) : T("Table “{0}” deactivated.", entity.Name));
         if (!entity.IsActive) await WarnAboutUpcoming(db, entity);
         await Load();
     }
 
     private async Task Delete(GamingTable t)
     {
-        if (!await JS.InvokeAsync<bool>("confirm", $"Delete table \"{t.Name}\"?")) return;
+        if (!await JS.InvokeAsync<bool>("confirm", T("Delete table “{0}”?", t.Name))) return;
 
         await using var db = await DbFactory.CreateDbContextAsync();
         if (await db.Bookings.AnyAsync(b => b.GamingTableId == t.Id))
         {
-            notice = Notice.Error($"\"{t.Name}\" has bookings, so it can't be deleted. Deactivate it instead.");
+            notice = Notice.Error(T("“{0}” has bookings, so it can't be deleted. Deactivate it instead.", t.Name));
             return;
         }
 
         await db.GamingTables.Where(x => x.Id == t.Id).ExecuteDeleteAsync();
-        notice = Notice.Success($"Table \"{t.Name}\" deleted.");
+        notice = Notice.Success(T("Table “{0}” deleted.", t.Name));
         if (editing.Id == t.Id) New();
         await Load();
     }
@@ -166,7 +221,7 @@ else
             b.GamingTableId == table.Id && b.Status == BookingStatus.Confirmed && b.Date >= today);
         if (upcoming > 0)
         {
-            notice = Notice.Warning($"\"{table.Name}\" is inactive but still has {upcoming} upcoming booking(s). Review them on the Bookings page.");
+            notice = Notice.Warning(T("“{0}” is inactive but still has {1} upcoming booking(s). Review them on the Bookings page.", table.Name, upcoming));
         }
     }
 }
