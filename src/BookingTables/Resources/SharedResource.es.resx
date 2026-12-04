@@ -1,0 +1,369 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish. Each name is the English text used in the code (T("...")); the value is the Spanish. Missing entries show in English. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="(blank = usual)" xml:space="preserve"><value>(vacío = horario habitual)</value></data>
+  <data name="(hidden)" xml:space="preserve"><value>(oculto)</value></data>
+  <data name="(optional)" xml:space="preserve"><value>(opcional)</value></data>
+  <data name="(optional, shown to guests)" xml:space="preserve"><value>(opcional, lo ven los clientes)</value></data>
+  <data name="1. Choose a game" xml:space="preserve"><value>1. Elige un juego</value></data>
+  <data name="2. When, and how many of you?" xml:space="preserve"><value>2. ¿Cuándo, y cuántos sois?</value></data>
+  <data name="3. Pick a start time" xml:space="preserve"><value>3. Elige la hora de inicio</value></data>
+  <data name="4. Confirm" xml:space="preserve"><value>4. Confirmar</value></data>
+  <data name="A type can only be removed once no table or game uses it." xml:space="preserve"><value>Un tipo solo se puede eliminar cuando ninguna mesa ni juego lo usa.</value></data>
+  <data name="Access denied" xml:space="preserve"><value>Acceso denegado</value></data>
+  <data name="Activate" xml:space="preserve"><value>Activar</value></data>
+  <data name="Active" xml:space="preserve"><value>Disponible</value></data>
+  <data name="Active (can be booked)" xml:space="preserve"><value>Activa (se puede reservar)</value></data>
+  <data name="Active (guests can book it)" xml:space="preserve"><value>Activo (los clientes pueden reservarlo)</value></data>
+  <data name="Active (its tables and games can be booked)" xml:space="preserve"><value>Activo (sus mesas y juegos se pueden reservar)</value></data>
+  <data name="Active tables" xml:space="preserve"><value>Mesas activas</value></data>
+  <data name="Active:" xml:space="preserve"><value>Activas:</value></data>
+  <data name="Add a copy of this table with the next free name" xml:space="preserve"><value>Añade una copia de esta mesa con el siguiente nombre libre</value></data>
+  <data name="Add a game" xml:space="preserve"><value>Añadir un juego</value></data>
+  <data name="Add a table" xml:space="preserve"><value>Añadir una mesa</value></data>
+  <data name="Add a table type" xml:space="preserve"><value>Añadir un tipo de mesa</value></data>
+  <data name="Add a table type first." xml:space="preserve"><value>Primero añade un tipo de mesa.</value></data>
+  <data name="Add break" xml:space="preserve"><value>Añadir pausa</value></data>
+  <data name="Add special day" xml:space="preserve"><value>Añadir día especial</value></data>
+  <data name="Admin" xml:space="preserve"><value>Administración</value></data>
+  <data name="An unhandled error has occurred." xml:space="preserve"><value>Se ha producido un error inesperado.</value></data>
+  <data name="Book a gaming table" xml:space="preserve"><value>Reserva una mesa de juego</value></data>
+  <data name="Book a table" xml:space="preserve"><value>Reservar mesa</value></data>
+  <data name="Book another" xml:space="preserve"><value>Reservar otra</value></data>
+  <data name="Booking cancelled." xml:space="preserve"><value>Reserva cancelada.</value></data>
+  <data name="Booking changed" xml:space="preserve"><value>Reserva cambiada</value></data>
+  <data name="Booking rules" xml:space="preserve"><value>Reglas de reserva</value></data>
+  <data name="Bookings" xml:space="preserve"><value>Reservas</value></data>
+  <data name="Bookings can only be cancelled up to {0} hours before they start. Please contact the shop." xml:space="preserve"><value>Las reservas solo se pueden cancelar hasta {0} horas antes de empezar. Ponte en contacto con la tienda.</value></data>
+  <data name="Bookings can only be changed up to {0} hours before they start." xml:space="preserve"><value>Las reservas solo se pueden cambiar hasta {0} horas antes de empezar.</value></data>
+  <data name="Bookings need at least {0} hour(s) notice." xml:space="preserve"><value>Las reservas necesitan al menos {0} hora(s) de antelación.</value></data>
+  <data name="Bookings today" xml:space="preserve"><value>Reservas de hoy</value></data>
+  <data name="Break added." xml:space="preserve"><value>Pausa añadida.</value></data>
+  <data name="Break removed." xml:space="preserve"><value>Pausa eliminada.</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Cancel {0} on {1} at {2}?" xml:space="preserve"><value>¿Cancelar {0} el {1} a las {2}?</value></data>
+  <data name="Cancel {0}?" xml:space="preserve"><value>¿Cancelar {0}?</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Cancelada</value></data>
+  <data name="Cancelled by guest" xml:space="preserve"><value>Cancelada por el cliente</value></data>
+  <data name="Cancelled by shop" xml:space="preserve"><value>Cancelada por la tienda</value></data>
+  <data name="Cancelled by the shop" xml:space="preserve"><value>Cancelada por la tienda</value></data>
+  <data name="Cancelled {0}." xml:space="preserve"><value>Cancelada: {0}.</value></data>
+  <data name="Capacity" xml:space="preserve"><value>Capacidad</value></data>
+  <data name="Capacity (players)" xml:space="preserve"><value>Capacidad (jugadores)</value></data>
+  <data name="Change" xml:space="preserve"><value>Cambiar</value></data>
+  <data name="Change booking" xml:space="preserve"><value>Cambiar reserva</value></data>
+  <data name="Change email" xml:space="preserve"><value>Cambiar correo</value></data>
+  <data name="Change password" xml:space="preserve"><value>Cambiar contraseña</value></data>
+  <data name="Change your account settings" xml:space="preserve"><value>Cambia los ajustes de tu cuenta</value></data>
+  <data name="Change your booking" xml:space="preserve"><value>Cambia tu reserva</value></data>
+  <data name="Check your email" xml:space="preserve"><value>Revisa tu correo</value></data>
+  <data name="Checking tables…" xml:space="preserve"><value>Buscando mesas…</value></data>
+  <data name="Choose a table type." xml:space="preserve"><value>Elige un tipo de mesa.</value></data>
+  <data name="Choose a type" xml:space="preserve"><value>Elige un tipo</value></data>
+  <data name="Choose which type of table the game uses." xml:space="preserve"><value>Elige qué tipo de mesa usa el juego.</value></data>
+  <data name="Click here to confirm your account" xml:space="preserve"><value>Haz clic aquí para confirmar tu cuenta</value></data>
+  <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Close the shop on a date it is usually open (a holiday), or open it on a date it is usually closed." xml:space="preserve"><value>Cierra la tienda un día que normalmente abre (un festivo), o ábrela un día que normalmente está cerrada.</value></data>
+  <data name="Closed" xml:space="preserve"><value>Cerrado</value></data>
+  <data name="Closed today" xml:space="preserve"><value>Cerrado hoy</value></data>
+  <data name="Closing breaks" xml:space="preserve"><value>Pausas de cierre</value></data>
+  <data name="Closing time must be after opening time." xml:space="preserve"><value>La hora de cierre debe ser posterior a la de apertura.</value></data>
+  <data name="Confirm booking" xml:space="preserve"><value>Confirmar reserva</value></data>
+  <data name="Confirm email" xml:space="preserve"><value>Confirmar correo</value></data>
+  <data name="Confirm new password" xml:space="preserve"><value>Confirma la nueva contraseña</value></data>
+  <data name="Confirm password" xml:space="preserve"><value>Confirma la contraseña</value></data>
+  <data name="Confirm your account" xml:space="preserve"><value>Confirma tu cuenta</value></data>
+  <data name="Confirmation link to change email sent. Please check your email." xml:space="preserve"><value>Te hemos enviado un enlace para cambiar el correo. Revisa tu correo.</value></data>
+  <data name="Confirmed" xml:space="preserve"><value>Confirmada</value></data>
+  <data name="Contact the shop." xml:space="preserve"><value>Contacta con la tienda.</value></data>
+  <data name="Create a new account." xml:space="preserve"><value>Crea una cuenta nueva.</value></data>
+  <data name="Create an account" xml:space="preserve"><value>Crear una cuenta</value></data>
+  <data name="Current password" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Day" xml:space="preserve"><value>Día</value></data>
+  <data name="Deactivate" xml:space="preserve"><value>Desactivar</value></data>
+  <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Delete game “{0}”?" xml:space="preserve"><value>¿Eliminar el juego “{0}”?</value></data>
+  <data name="Delete table “{0}”?" xml:space="preserve"><value>¿Eliminar la mesa “{0}”?</value></data>
+  <data name="Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Duplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="Duplicate {0}" xml:space="preserve"><value>Duplicar {0}</value></data>
+  <data name="Duration" xml:space="preserve"><value>Duración</value></data>
+  <data name="Duration (minutes)" xml:space="preserve"><value>Duración (minutos)</value></data>
+  <data name="Each game decides which kind of table a booking takes and for how long." xml:space="preserve"><value>Cada juego decide qué tipo de mesa ocupa una reserva y durante cuánto tiempo.</value></data>
+  <data name="Each guest can hold at most" xml:space="preserve"><value>Cada cliente puede tener como máximo</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Edit {0}" xml:space="preserve"><value>Editar {0}</value></data>
+  <data name="Email" xml:space="preserve"><value>Correo electrónico</value></data>
+  <data name="Enter a number from {1} to {2}." xml:space="preserve"><value>Introduce un número entre {1} y {2}.</value></data>
+  <data name="Enter a valid email address." xml:space="preserve"><value>Introduce un correo electrónico válido.</value></data>
+  <data name="Enter a valid phone number." xml:space="preserve"><value>Introduce un número de teléfono válido.</value></data>
+  <data name="Enter your email." xml:space="preserve"><value>Introduce tu correo electrónico.</value></data>
+  <data name="Error: Wrong email or password." xml:space="preserve"><value>Error: correo o contraseña incorrectos.</value></data>
+  <data name="Error: no account was found for that email." xml:space="preserve"><value>Error: no hay ninguna cuenta con ese correo.</value></data>
+  <data name="Error: the phone number could not be saved." xml:space="preserve"><value>Error: no se ha podido guardar el número de teléfono.</value></data>
+  <data name="Error: this account was not found." xml:space="preserve"><value>Error: no se ha encontrado esta cuenta.</value></data>
+  <data name="Error: your email could not be confirmed. The link may be invalid or expired." xml:space="preserve"><value>Error: no se ha podido confirmar tu correo. Puede que el enlace no sea válido o haya caducado.</value></data>
+  <data name="Error: {0}" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Every day" xml:space="preserve"><value>Todos los días</value></data>
+  <data name="Failed to rejoin." xml:space="preserve"><value>No se ha podido reconectar.</value></data>
+  <data name="Failed to resume the session." xml:space="preserve"><value>No se ha podido reanudar la sesión.</value></data>
+  <data name="Forgot your password?" xml:space="preserve"><value>¿Has olvidado tu contraseña?</value></data>
+  <data name="From" xml:space="preserve"><value>Desde</value></data>
+  <data name="Fully booked" xml:space="preserve"><value>Completo</value></data>
+  <data name="Game" xml:space="preserve"><value>Juego</value></data>
+  <data name="Game “{0}” added." xml:space="preserve"><value>Juego “{0}” añadido.</value></data>
+  <data name="Game “{0}” deleted." xml:space="preserve"><value>Juego “{0}” eliminado.</value></data>
+  <data name="Game “{0}” saved. Changes apply to new bookings only." xml:space="preserve"><value>Juego “{0}” guardado. Los cambios solo afectan a las reservas nuevas.</value></data>
+  <data name="Games" xml:space="preserve"><value>Juegos</value></data>
+  <data name="Games guests can book" xml:space="preserve"><value>Juegos que se pueden reservar</value></data>
+  <data name="Give both opening and closing time, or neither to use the weekly hours." xml:space="preserve"><value>Indica la hora de apertura y la de cierre, o ninguna para usar el horario semanal.</value></data>
+  <data name="Guest" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Guests can book up to" xml:space="preserve"><value>Los clientes pueden reservar hasta</value></data>
+  <data name="Guests can cancel or change up to" xml:space="preserve"><value>Los clientes pueden cancelar o cambiar hasta</value></data>
+  <data name="Guests pick start times at this step from opening time, e.g. 10:00, 10:30, 11:00." xml:space="preserve"><value>Los clientes eligen horas de inicio con este intervalo desde la apertura, p. ej. 10:00, 10:30, 11:00.</value></data>
+  <data name="Hidden" xml:space="preserve"><value>Oculto</value></data>
+  <data name="Hide" xml:space="preserve"><value>Ocultar</value></data>
+  <data name="Hiding a type stops guests booking its tables and games, and it can&apos;t be picked for new tables or games. Nothing is deleted." xml:space="preserve"><value>Al ocultar un tipo, sus mesas y juegos dejan de poder reservarse y no se puede elegir para mesas o juegos nuevos. No se elimina nada.</value></data>
+  <data name="Home" xml:space="preserve"><value>Inicio</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactiva</value></data>
+  <data name="Incorrect password." xml:space="preserve"><value>Contraseña incorrecta.</value></data>
+  <data name="Invalid password reset" xml:space="preserve"><value>Restablecimiento de contraseña no válido</value></data>
+  <data name="Invalid user" xml:space="preserve"><value>Usuario no válido</value></data>
+  <data name="Keep it as it was" xml:space="preserve"><value>Dejarla como estaba</value></data>
+  <data name="Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Largest table seats {0}, fewer than the {1} players needed." xml:space="preserve"><value>La mesa más grande es para {0}, menos que los {1} jugadores necesarios.</value></data>
+  <data name="Limits that apply to every guest booking." xml:space="preserve"><value>Límites que se aplican a todas las reservas de clientes.</value></data>
+  <data name="Loading…" xml:space="preserve"><value>Cargando…</value></data>
+  <data name="Locked out" xml:space="preserve"><value>Cuenta bloqueada</value></data>
+  <data name="Log in" xml:space="preserve"><value>Iniciar sesión</value></data>
+  <data name="Log in to book" xml:space="preserve"><value>Inicia sesión para reservar</value></data>
+  <data name="Log in with your email and password." xml:space="preserve"><value>Inicia sesión con tu correo y contraseña.</value></data>
+  <data name="Log out" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="Lunch" xml:space="preserve"><value>Comida</value></data>
+  <data name="Manage table types" xml:space="preserve"><value>Gestionar tipos de mesa</value></data>
+  <data name="Manage your account" xml:space="preserve"><value>Gestiona tu cuenta</value></data>
+  <data name="Max players" xml:space="preserve"><value>Máx. jugadores</value></data>
+  <data name="Max players must be at least the min players." xml:space="preserve"><value>El máximo de jugadores debe ser al menos el mínimo.</value></data>
+  <data name="Min players" xml:space="preserve"><value>Mín. jugadores</value></data>
+  <data name="My bookings" xml:space="preserve"><value>Mis reservas</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Navigation menu" xml:space="preserve"><value>Menú de navegación</value></data>
+  <data name="New bookings need at least" xml:space="preserve"><value>Las reservas nuevas necesitan al menos</value></data>
+  <data name="New email" xml:space="preserve"><value>Correo nuevo</value></data>
+  <data name="New password" xml:space="preserve"><value>Contraseña nueva</value></data>
+  <data name="Next 7 days" xml:space="preserve"><value>Próximos 7 días</value></data>
+  <data name="Next day" xml:space="preserve"><value>Día siguiente</value></data>
+  <data name="No active table of this type." xml:space="preserve"><value>No hay ninguna mesa activa de este tipo.</value></data>
+  <data name="No bookings on this day." xml:space="preserve"><value>No hay reservas este día.</value></data>
+  <data name="No breaks." xml:space="preserve"><value>No hay pausas.</value></data>
+  <data name="No games yet. Add the first one below." xml:space="preserve"><value>Todavía no hay juegos. Añade el primero abajo.</value></data>
+  <data name="No table fits" xml:space="preserve"><value>Ninguna mesa sirve</value></data>
+  <data name="No table fits {0} players for this game." xml:space="preserve"><value>Ninguna mesa sirve para {0} jugadores en este juego.</value></data>
+  <data name="No table types yet. Add the first one below." xml:space="preserve"><value>Todavía no hay tipos de mesa. Añade el primero abajo.</value></data>
+  <data name="No tables yet. Add the first one below." xml:space="preserve"><value>Todavía no hay mesas. Añade la primera abajo.</value></data>
+  <data name="No upcoming special days." xml:space="preserve"><value>No hay días especiales próximos.</value></data>
+  <data name="None of our tables fit {0} players for this game. Sorry!" xml:space="preserve"><value>Ninguna de nuestras mesas sirve para {0} jugadores en este juego. ¡Lo sentimos!</value></data>
+  <data name="None of our tables fit {0} players for this game. Try fewer players. Sorry!" xml:space="preserve"><value>Ninguna de nuestras mesas sirve para {0} jugadores en este juego. Prueba con menos jugadores. ¡Lo sentimos!</value></data>
+  <data name="Not found" xml:space="preserve"><value>No encontrado</value></data>
+  <data name="Note: {0}" xml:space="preserve"><value>Nota: {0}</value></data>
+  <data name="Notes for the shop" xml:space="preserve"><value>Notas para la tienda</value></data>
+  <data name="Nothing free on this day for {0} players. Try another date or fewer players." xml:space="preserve"><value>No hay nada libre este día para {0} jugadores. Prueba otra fecha o menos jugadores.</value></data>
+  <data name="Nothing free on this day for {0} players. Try another date." xml:space="preserve"><value>No hay nada libre este día para {0} jugadores. Prueba otra fecha.</value></data>
+  <data name="Open" xml:space="preserve"><value>Abierto</value></data>
+  <data name="Open {0}" xml:space="preserve"><value>Abierto {0}</value></data>
+  <data name="Open, usual hours" xml:space="preserve"><value>Abierto, horario habitual</value></data>
+  <data name="Opening hours" xml:space="preserve"><value>Horario</value></data>
+  <data name="Opening hours this week" xml:space="preserve"><value>Horario de esta semana</value></data>
+  <data name="Outside hours" xml:space="preserve"><value>Fuera de horario</value></data>
+  <data name="Overview" xml:space="preserve"><value>Resumen</value></data>
+  <data name="Password" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="Password reset" xml:space="preserve"><value>Contraseña restablecida</value></data>
+  <data name="Passwords must be at least {0} characters." xml:space="preserve"><value>La contraseña debe tener al menos {0} caracteres.</value></data>
+  <data name="Passwords must have at least one digit (0-9)." xml:space="preserve"><value>La contraseña debe tener al menos un número (0-9).</value></data>
+  <data name="Passwords must have at least one lowercase letter (a-z)." xml:space="preserve"><value>La contraseña debe tener al menos una minúscula (a-z).</value></data>
+  <data name="Passwords must have at least one symbol, such as ! or #." xml:space="preserve"><value>La contraseña debe tener al menos un símbolo, como ! o #.</value></data>
+  <data name="Passwords must have at least one uppercase letter (A-Z)." xml:space="preserve"><value>La contraseña debe tener al menos una mayúscula (A-Z).</value></data>
+  <data name="Passwords must use at least {0} different characters." xml:space="preserve"><value>La contraseña debe usar al menos {0} caracteres distintos.</value></data>
+  <data name="Past and cancelled" xml:space="preserve"><value>Pasadas y canceladas</value></data>
+  <data name="Personal data" xml:space="preserve"><value>Datos personales</value></data>
+  <data name="Phone number" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="Pick today or a later date." xml:space="preserve"><value>Elige hoy o una fecha posterior.</value></data>
+  <data name="Played" xml:space="preserve"><value>Jugada</value></data>
+  <data name="Players" xml:space="preserve"><value>Jugadores</value></data>
+  <data name="Please check your email to confirm your account." xml:space="preserve"><value>Revisa tu correo para confirmar tu cuenta.</value></data>
+  <data name="Please check your email to reset your password." xml:space="preserve"><value>Revisa tu correo para restablecer tu contraseña.</value></data>
+  <data name="Please retry or reload the page." xml:space="preserve"><value>Vuelve a intentarlo o recarga la página.</value></data>
+  <data name="Previous day" xml:space="preserve"><value>Día anterior</value></data>
+  <data name="Profile" xml:space="preserve"><value>Perfil</value></data>
+  <data name="Reason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="Register" xml:space="preserve"><value>Registrarse</value></data>
+  <data name="Register as a new user" xml:space="preserve"><value>Crear una cuenta nueva</value></data>
+  <data name="Rejoin failed... trying again in" xml:space="preserve"><value>No se ha podido reconectar... reintentando en</value></data>
+  <data name="Rejoining the server..." xml:space="preserve"><value>Reconectando con el servidor...</value></data>
+  <data name="Reload" xml:space="preserve"><value>Recargar</value></data>
+  <data name="Remember me" xml:space="preserve"><value>Recordarme</value></data>
+  <data name="Remove" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Remove table type “{0}”?" xml:space="preserve"><value>¿Eliminar el tipo de mesa “{0}”?</value></data>
+  <data name="Resend" xml:space="preserve"><value>Reenviar</value></data>
+  <data name="Resend email confirmation" xml:space="preserve"><value>Reenviar correo de confirmación</value></data>
+  <data name="Reset" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="Reset password" xml:space="preserve"><value>Restablecer contraseña</value></data>
+  <data name="Reset your password." xml:space="preserve"><value>Restablece tu contraseña.</value></data>
+  <data name="Resume" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="Retry" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Rules saved. They apply to new bookings and changes from now on." xml:space="preserve"><value>Reglas guardadas. Se aplican a las reservas y cambios a partir de ahora.</value></data>
+  <data name="Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="Save changes" xml:space="preserve"><value>Guardar cambios</value></data>
+  <data name="Save rules" xml:space="preserve"><value>Guardar reglas</value></data>
+  <data name="Save weekly hours" xml:space="preserve"><value>Guardar horario semanal</value></data>
+  <data name="See my bookings" xml:space="preserve"><value>Ver mis reservas</value></data>
+  <data name="Send verification email" xml:space="preserve"><value>Enviar correo de verificación</value></data>
+  <data name="Shop admin" xml:space="preserve"><value>Administración de la tienda</value></data>
+  <data name="Show" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="Show cancelled" xml:space="preserve"><value>Mostrar canceladas</value></data>
+  <data name="Sorry, no table is free at that time any more. Please pick another time." xml:space="preserve"><value>Lo sentimos, ya no queda ninguna mesa libre a esa hora. Elige otra hora.</value></data>
+  <data name="Sorry, the page you are looking for does not exist." xml:space="preserve"><value>Lo sentimos, la página que buscas no existe.</value></data>
+  <data name="Space is limited, so pick your game, day and time and we&apos;ll keep a table for you." xml:space="preserve"><value>El espacio es limitado: elige tu juego, el día y la hora, y te guardamos una mesa.</value></data>
+  <data name="Special day {0} added." xml:space="preserve"><value>Día especial {0} añadido.</value></data>
+  <data name="Special day {0} removed." xml:space="preserve"><value>Día especial {0} eliminado.</value></data>
+  <data name="Special days" xml:space="preserve"><value>Días especiales</value></data>
+  <data name="Start times every" xml:space="preserve"><value>Horas de inicio cada</value></data>
+  <data name="Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Table" xml:space="preserve"><value>Mesa</value></data>
+  <data name="Table inactive" xml:space="preserve"><value>Mesa inactiva</value></data>
+  <data name="Table type “{0}” added." xml:space="preserve"><value>Tipo de mesa “{0}” añadido.</value></data>
+  <data name="Table type “{0}” removed." xml:space="preserve"><value>Tipo de mesa “{0}” eliminado.</value></data>
+  <data name="Table type “{0}” saved." xml:space="preserve"><value>Tipo de mesa “{0}” guardado.</value></data>
+  <data name="Table types" xml:space="preserve"><value>Tipos de mesa</value></data>
+  <data name="Table “{0}” activated." xml:space="preserve"><value>Mesa “{0}” activada.</value></data>
+  <data name="Table “{0}” added as a copy of “{1}”." xml:space="preserve"><value>Mesa “{0}” añadida como copia de “{1}”.</value></data>
+  <data name="Table “{0}” added." xml:space="preserve"><value>Mesa “{0}” añadida.</value></data>
+  <data name="Table “{0}” deactivated." xml:space="preserve"><value>Mesa “{0}” desactivada.</value></data>
+  <data name="Table “{0}” deleted." xml:space="preserve"><value>Mesa “{0}” eliminada.</value></data>
+  <data name="Table “{0}” saved." xml:space="preserve"><value>Mesa “{0}” guardada.</value></data>
+  <data name="Tables" xml:space="preserve"><value>Mesas</value></data>
+  <data name="Thank you for confirming your email. You can now log in." xml:space="preserve"><value>Gracias por confirmar tu correo. Ya puedes iniciar sesión.</value></data>
+  <data name="That booking is already cancelled." xml:space="preserve"><value>Esa reserva ya está cancelada.</value></data>
+  <data name="That booking was already cancelled." xml:space="preserve"><value>Esa reserva ya estaba cancelada.</value></data>
+  <data name="That booking was not found." xml:space="preserve"><value>No se ha encontrado esa reserva.</value></data>
+  <data name="That date has passed." xml:space="preserve"><value>Esa fecha ya ha pasado.</value></data>
+  <data name="That game is not available." xml:space="preserve"><value>Ese juego no está disponible.</value></data>
+  <data name="The break must end after it starts." xml:space="preserve"><value>La pausa debe terminar después de empezar.</value></data>
+  <data name="The game would run past midnight." xml:space="preserve"><value>El juego terminaría después de medianoche.</value></data>
+  <data name="The kinds of tables in the shop. Every table has a type, and every game says which type it&apos;s played on." xml:space="preserve"><value>Los tipos de mesa de la tienda. Cada mesa tiene un tipo, y cada juego indica en qué tipo se juega.</value></data>
+  <data name="The password must be {2} to {1} characters long." xml:space="preserve"><value>La contraseña debe tener entre {2} y {1} caracteres.</value></data>
+  <data name="The password reset link is invalid." xml:space="preserve"><value>El enlace para restablecer la contraseña no es válido.</value></data>
+  <data name="The passwords don&apos;t match." xml:space="preserve"><value>Las contraseñas no coinciden.</value></data>
+  <data name="The session has been paused by the server." xml:space="preserve"><value>El servidor ha pausado la sesión.</value></data>
+  <data name="The shop is" xml:space="preserve"><value>La tienda está</value></data>
+  <data name="The shop is closed on this day, or not open long enough for this game. Try another date." xml:space="preserve"><value>La tienda está cerrada este día, o no abre el tiempo suficiente para este juego. Prueba otra fecha.</value></data>
+  <data name="The shop is not open for the whole game at that time." xml:space="preserve"><value>La tienda no está abierta durante todo el juego a esa hora.</value></data>
+  <data name="There are no games to book right now. Please check back later." xml:space="preserve"><value>Ahora mismo no hay juegos para reservar. Vuelve más tarde.</value></data>
+  <data name="There is already a game called “{0}”." xml:space="preserve"><value>Ya existe un juego llamado “{0}”.</value></data>
+  <data name="There is already a table called “{0}”." xml:space="preserve"><value>Ya existe una mesa llamada “{0}”.</value></data>
+  <data name="There is already a table type called “{0}”." xml:space="preserve"><value>Ya existe un tipo de mesa llamado “{0}”.</value></data>
+  <data name="There is already an account for {0}." xml:space="preserve"><value>Ya existe una cuenta para {0}.</value></data>
+  <data name="This account has been locked out, please try again later." xml:space="preserve"><value>Esta cuenta está bloqueada. Inténtalo de nuevo más tarde.</value></data>
+  <data name="This app can&apos;t send emails yet, so here is the link that would normally be emailed to you:" xml:space="preserve"><value>Esta aplicación todavía no puede enviar correos, así que aquí tienes el enlace que normalmente te enviaríamos:</value></data>
+  <data name="This booking can no longer be changed (less than {0} hours to go)." xml:space="preserve"><value>Esta reserva ya no se puede cambiar (faltan menos de {0} horas).</value></data>
+  <data name="This field is required." xml:space="preserve"><value>Este campo es obligatorio.</value></data>
+  <data name="This link is invalid or has expired." xml:space="preserve"><value>Este enlace no es válido o ha caducado.</value></data>
+  <data name="This table type is hidden, so guests can&apos;t book this game." xml:space="preserve"><value>Este tipo de mesa está oculto, así que los clientes no pueden reservar este juego.</value></data>
+  <data name="Time" xml:space="preserve"><value>Hora</value></data>
+  <data name="Times during an open day when the shop closes, like a midday break. Nobody can book across a break." xml:space="preserve"><value>Franjas de un día abierto en las que la tienda cierra, como la pausa de mediodía. Nadie puede reservar a través de una pausa.</value></data>
+  <data name="To" xml:space="preserve"><value>Hasta</value></data>
+  <data name="To get started:" xml:space="preserve"><value>Para empezar:</value></data>
+  <data name="Today" xml:space="preserve"><value>Hoy</value></data>
+  <data name="Too close to change." xml:space="preserve"><value>Demasiado cerca para cambiarla.</value></data>
+  <data name="Too soon" xml:space="preserve"><value>Demasiado pronto</value></data>
+  <data name="Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Type is hidden, so this table can&apos;t be booked." xml:space="preserve"><value>El tipo está oculto, así que esta mesa no se puede reservar.</value></data>
+  <data name="Upcoming" xml:space="preserve"><value>Próximas</value></data>
+  <data name="Upcoming bookings outside hours" xml:space="preserve"><value>Próximas reservas fuera de horario</value></data>
+  <data name="Update password" xml:space="preserve"><value>Actualizar contraseña</value></data>
+  <data name="Use at most {1} characters." xml:space="preserve"><value>Usa como máximo {1} caracteres.</value></data>
+  <data name="Username" xml:space="preserve"><value>Nombre de usuario</value></data>
+  <data name="Uses table" xml:space="preserve"><value>Usa la mesa</value></data>
+  <data name="Verification email sent. Please check your email." xml:space="preserve"><value>Correo de verificación enviado. Revisa tu correo.</value></data>
+  <data name="Weekly hours" xml:space="preserve"><value>Horario semanal</value></data>
+  <data name="Weekly hours saved." xml:space="preserve"><value>Horario semanal guardado.</value></data>
+  <data name="What guests will be able to book, with everything above applied." xml:space="preserve"><value>Lo que podrán reservar los clientes, con todo lo anterior aplicado.</value></data>
+  <data name="You already have a booking at that time." xml:space="preserve"><value>Ya tienes una reserva a esa hora.</value></data>
+  <data name="You can book up to {0} days ahead." xml:space="preserve"><value>Puedes reservar con hasta {0} días de antelación.</value></data>
+  <data name="You can cancel or change a booking up to {0} hours before it starts." xml:space="preserve"><value>Puedes cancelar o cambiar una reserva hasta {0} horas antes de que empiece.</value></data>
+  <data name="You can cancel or change this booking up to {0} hours before it starts." xml:space="preserve"><value>Puedes cancelar o cambiar esta reserva hasta {0} horas antes de que empiece.</value></data>
+  <data name="You can have at most {0} upcoming bookings." xml:space="preserve"><value>Puedes tener como máximo {0} reservas próximas.</value></data>
+  <data name="You do not have access to this page." xml:space="preserve"><value>No tienes acceso a esta página.</value></data>
+  <data name="You have no upcoming bookings." xml:space="preserve"><value>No tienes reservas próximas.</value></data>
+  <data name="You have {0} of {1} allowed upcoming bookings." xml:space="preserve"><value>Tienes {0} de {1} reservas próximas permitidas.</value></data>
+  <data name="You&apos;re booked!" xml:space="preserve"><value>¡Reserva hecha!</value></data>
+  <data name="Your email is unchanged." xml:space="preserve"><value>Tu correo no ha cambiado.</value></data>
+  <data name="Your password has been changed." xml:space="preserve"><value>Tu contraseña se ha cambiado.</value></data>
+  <data name="Your password has been reset." xml:space="preserve"><value>Tu contraseña se ha restablecido.</value></data>
+  <data name="Your profile has been updated." xml:space="preserve"><value>Tu perfil se ha actualizado.</value></data>
+  <data name="add your games" xml:space="preserve"><value>añade tus juegos</value></data>
+  <data name="add your tables" xml:space="preserve"><value>añade tus mesas</value></data>
+  <data name="after a schedule change:" xml:space="preserve"><value>tras un cambio de horario:</value></data>
+  <data name="and" xml:space="preserve"><value>y</value></data>
+  <data name="the booking rules" xml:space="preserve"><value>las reglas de reserva</value></data>
+  <data name="d MMM" xml:space="preserve"><value>d MMM</value></data>
+  <data name="d MMM yyyy" xml:space="preserve"><value>d MMM yyyy</value></data>
+  <data name="days ahead" xml:space="preserve"><value>días de antelación</value></data>
+  <data name="ddd d MMM" xml:space="preserve"><value>ddd d MMM</value></data>
+  <data name="ddd d MMM yyyy" xml:space="preserve"><value>ddd d MMM yyyy</value></data>
+  <data name="dddd d MMM" xml:space="preserve"><value>dddd d MMM</value></data>
+  <data name="dddd d MMMM" xml:space="preserve"><value>dddd d &apos;de&apos; MMMM</value></data>
+  <data name="dddd d MMMM yyyy" xml:space="preserve"><value>dddd d &apos;de&apos; MMMM &apos;de&apos; yyyy</value></data>
+  <data name="e.g. High" xml:space="preserve"><value>p. ej. Alta</value></data>
+  <data name="e.g. High 1" xml:space="preserve"><value>p. ej. Alta 1</value></data>
+  <data name="e.g. Public holiday" xml:space="preserve"><value>p. ej. Festivo</value></data>
+  <data name="e.g. standing" xml:space="preserve"><value>p. ej. de pie</value></data>
+  <data name="each game takes {0}" xml:space="preserve"><value>cada partida dura {0}</value></data>
+  <data name="hours before the start" xml:space="preserve"><value>horas antes del inicio</value></data>
+  <data name="hours&apos; notice" xml:space="preserve"><value>horas de antelación</value></data>
+  <data name="minutes" xml:space="preserve"><value>minutos</value></data>
+  <data name="none" xml:space="preserve"><value>ninguna</value></data>
+  <data name="the opening hours" xml:space="preserve"><value>el horario</value></data>
+  <data name="seconds." xml:space="preserve"><value>segundos.</value></data>
+  <data name="shop closed" xml:space="preserve"><value>tienda cerrada</value></data>
+  <data name="then check" xml:space="preserve"><value>y luego revisa</value></data>
+  <data name="upcoming bookings" xml:space="preserve"><value>reservas próximas</value></data>
+  <data name="{0} already has a special day. Remove it first to change it." xml:space="preserve"><value>{0} ya tiene un día especial. Elimínalo primero para cambiarlo.</value></data>
+  <data name="{0} closing time" xml:space="preserve"><value>{0}: hora de cierre</value></data>
+  <data name="{0} is for {1}–{2} players." xml:space="preserve"><value>{0} es para {1}–{2} jugadores.</value></data>
+  <data name="{0} is not a valid email address." xml:space="preserve"><value>{0} no es un correo electrónico válido.</value></data>
+  <data name="{0} on {1} at {2} for {3}" xml:space="preserve"><value>{0} el {1} a las {2} para {3}</value></data>
+  <data name="{0} open" xml:space="preserve"><value>{0}: abierto</value></data>
+  <data name="{0} opening time" xml:space="preserve"><value>{0}: hora de apertura</value></data>
+  <data name="{0} players" xml:space="preserve"><value>{0} jugadores</value></data>
+  <data name="{0} players at {1}" xml:space="preserve"><value>{0} jugadores en {1}</value></data>
+  <data name="{0} table" xml:space="preserve"><value>mesa {0}</value></data>
+  <data name="{0} table(s) free" xml:space="preserve"><value>{0} mesa(s) libre(s)</value></data>
+  <data name="{0} upcoming booking(s) fall outside opening hours" xml:space="preserve"><value>{0} reserva(s) próxima(s) quedan fuera del horario</value></data>
+  <data name="{0} upcoming booking(s) now fall outside opening hours. They are flagged on the Bookings page." xml:space="preserve"><value>{0} reserva(s) próxima(s) quedan ahora fuera del horario. Están marcadas en la página de Reservas.</value></data>
+  <data name="{0}: closing time must be after opening time." xml:space="preserve"><value>{0}: la hora de cierre debe ser posterior a la de apertura.</value></data>
+  <data name="“{0}” has bookings, so it can&apos;t be deleted. Deactivate it instead." xml:space="preserve"><value>“{0}” tiene reservas, así que no se puede eliminar. Desactívala en su lugar.</value></data>
+  <data name="“{0}” has bookings, so it can&apos;t be deleted. Hide it instead." xml:space="preserve"><value>“{0}” tiene reservas, así que no se puede eliminar. Ocúltalo en su lugar.</value></data>
+  <data name="“{0}” is hidden but its tables still have {1} upcoming booking(s). Review them on the Bookings page." xml:space="preserve"><value>“{0}” está oculto, pero sus mesas aún tienen {1} reserva(s) próxima(s). Revísalas en la página de Reservas.</value></data>
+  <data name="“{0}” is hidden from guests. Existing bookings are kept." xml:space="preserve"><value>“{0}” está oculto para los clientes. Las reservas existentes se mantienen.</value></data>
+  <data name="“{0}” is hidden: its tables and games can&apos;t be booked. Existing bookings are kept." xml:space="preserve"><value>“{0}” está oculto: sus mesas y juegos no se pueden reservar. Las reservas existentes se mantienen.</value></data>
+  <data name="“{0}” is in use, so it can&apos;t be removed." xml:space="preserve"><value>“{0}” está en uso, así que no se puede eliminar.</value></data>
+  <data name="“{0}” is inactive but still has {1} upcoming booking(s). Review them on the Bookings page." xml:space="preserve"><value>“{0}” está inactiva pero aún tiene {1} reserva(s) próxima(s). Revísalas en la página de Reservas.</value></data>
+  <data name="“{0}” is used by {1} table(s) and {2} game(s). Move them to another type or delete them first, or hide this type instead." xml:space="preserve"><value>“{0}” lo usan {1} mesa(s) y {2} juego(s). Pásalos a otro tipo o elimínalos primero, u oculta este tipo en su lugar.</value></data>
+  <data name="“{0}” is visible to guests again." xml:space="preserve"><value>“{0}” vuelve a estar visible para los clientes.</value></data>
+  <data name="“{0}” tables and games can be booked again." xml:space="preserve"><value>Las mesas y juegos de “{0}” se pueden reservar de nuevo.</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Choose how the app looks in this browser." xml:space="preserve"><value>Elige cómo se ve la aplicación en este navegador.</value></data>
+  <data name="Light or dark, following your device." xml:space="preserve"><value>Claro u oscuro, según tu dispositivo.</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automático</value></data>
+  <data name="Light" xml:space="preserve"><value>Claro</value></data>
+  <data name="Dark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="Forest" xml:space="preserve"><value>Bosque</value></data>
+  <data name="Ocean" xml:space="preserve"><value>Océano</value></data>
+  <data name="Sunset" xml:space="preserve"><value>Atardecer</value></data>
+</root>

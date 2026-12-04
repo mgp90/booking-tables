@@ -7,13 +7,15 @@ public class GamingTable
 {
     public int Id { get; set; }
 
-    [Required, MaxLength(50)]
+    [RequiredField, MaxChars(50)]
     public string Name { get; set; } = "";
 
-    public TableType Type { get; set; }
+    public int TableTypeId { get; set; }
+
+    public TableType? TableType { get; set; }
 
     /// <summary>Maximum number of players the table fits.</summary>
-    [Range(1, 50)]
+    [Between(1, 50)]
     public int Capacity { get; set; } = 4;
 
     /// <summary>Inactive tables are kept for history but cannot be booked.</summary>

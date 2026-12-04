@@ -32,12 +32,12 @@ public class Booking
     /// <summary>Stored rather than computed so later changes to a game's duration don't move existing bookings.</summary>
     public TimeOnly EndTime { get; set; }
 
-    [Range(1, 50)]
+    [Between(1, 50)]
     public int Players { get; set; }
 
     public BookingStatus Status { get; set; } = BookingStatus.Confirmed;
 
-    [MaxLength(500)]
+    [MaxChars(500)]
     public string? Notes { get; set; }
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;

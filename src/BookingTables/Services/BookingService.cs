@@ -1,6 +1,7 @@
 using BookingTables.Data;
 using BookingTables.Domain;
 using Microsoft.EntityFrameworkCore;
+using static BookingTables.Text;
 
 namespace BookingTables.Services;
 
@@ -29,6 +30,8 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
     // could get the same table. One app instance with SQLite, so a process-wide lock is enough;
     // running several instances would need a database-level guard instead.
     private static readonly SemaphoreSlim WriteLock = new(1, 1);
+
+    // Slot reasons are English keys; pages show them with T(reason).
 
     /// <summary>Slot reason when the shop has no active table of the right type big enough for the group.</summary>
     public const string NoTableFits = "No table fits";
@@ -63,7 +66,7 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
 
         var settings = await GetSettingsAsync(db, ct);
         var schedule = await ShopSchedule.LoadAsync(db, date, date, ct);
-        var tables = await SuitableTablesAsync(db, game.RequiredTableType, players, ct);
+        var tables = await SuitableTablesAsync(db, game.TableTypeId, players, ct);
         var bookings = await BookingsOnAsync(db, tables, date, ignoreBookingId, ct);
         var earliest = Now.AddHours(settings.MinHoursBeforeBooking);
 
@@ -97,31 +100,31 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
             if (changingBookingId is { } id)
             {
                 existing = await db.Bookings.FirstOrDefaultAsync(b => b.Id == id && b.UserId == request.UserId, ct);
-                if (existing is null) return BookingResult.Fail("That booking was not found.");
+                if (existing is null) return BookingResult.Fail(T("That booking was not found."));
                 if (!CanGuestChange(existing, settings))
-                    return BookingResult.Fail($"Bookings can only be changed up to {settings.MinHoursBeforeCancel} hours before they start.");
+                    return BookingResult.Fail(T("Bookings can only be changed up to {0} hours before they start.", settings.MinHoursBeforeCancel));
             }
 
-            var game = await db.Games.AsNoTracking().FirstOrDefaultAsync(g => g.Id == request.GameId && g.IsActive, ct);
-            if (game is null) return BookingResult.Fail("That game is not available.");
+            var game = await db.Games.AsNoTracking().FirstOrDefaultAsync(g => g.Id == request.GameId && g.IsActive && g.TableType!.IsActive, ct);
+            if (game is null) return BookingResult.Fail(T("That game is not available."));
             if (request.Players < game.MinPlayers || request.Players > game.MaxPlayers)
-                return BookingResult.Fail($"{game.Name} is for {game.MinPlayers}–{game.MaxPlayers} players.");
+                return BookingResult.Fail(T("{0} is for {1}–{2} players.", game.Name, game.MinPlayers, game.MaxPlayers));
 
-            if (request.Date < Today) return BookingResult.Fail("That date has passed.");
+            if (request.Date < Today) return BookingResult.Fail(T("That date has passed."));
             if (request.Date > LastBookableDate(settings))
-                return BookingResult.Fail($"You can book up to {settings.MaxDaysInAdvance} days ahead.");
+                return BookingResult.Fail(T("You can book up to {0} days ahead.", settings.MaxDaysInAdvance));
 
             var start = request.StartTime;
             if (start.ToTimeSpan() + game.Duration > TimeSpan.FromDays(1))
-                return BookingResult.Fail("The game would run past midnight.");
+                return BookingResult.Fail(T("The game would run past midnight."));
             var end = start.Add(game.Duration);
 
             if (request.Date.ToDateTime(start) < Now.AddHours(settings.MinHoursBeforeBooking))
-                return BookingResult.Fail($"Bookings need at least {settings.MinHoursBeforeBooking} hour(s) notice.");
+                return BookingResult.Fail(T("Bookings need at least {0} hour(s) notice.", settings.MinHoursBeforeBooking));
 
             var schedule = await ShopSchedule.LoadAsync(db, request.Date, request.Date, ct);
             if (!schedule.IsWithinOpenHours(request.Date, start, end))
-                return BookingResult.Fail("The shop is not open for the whole game at that time.");
+                return BookingResult.Fail(T("The shop is not open for the whole game at that time."));
 
             var nowDate = Today;
             var nowTime = TimeOnly.FromDateTime(Now);
@@ -130,16 +133,16 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
                 .Where(b => b.Date > nowDate || (b.Date == nowDate && b.EndTime > nowTime))
                 .ToListAsync(ct);
             if (mine.Count >= settings.MaxActiveBookingsPerGuest)
-                return BookingResult.Fail($"You can have at most {settings.MaxActiveBookingsPerGuest} upcoming bookings.");
+                return BookingResult.Fail(T("You can have at most {0} upcoming bookings.", settings.MaxActiveBookingsPerGuest));
             if (mine.Any(b => b.Date == request.Date && Overlaps(b.StartTime, b.EndTime, start, end)))
-                return BookingResult.Fail("You already have a booking at that time.");
+                return BookingResult.Fail(T("You already have a booking at that time."));
 
-            var tables = await SuitableTablesAsync(db, game.RequiredTableType, request.Players, ct);
-            if (tables.Count == 0) return BookingResult.Fail($"No table fits {request.Players} players for this game.");
+            var tables = await SuitableTablesAsync(db, game.TableTypeId, request.Players, ct);
+            if (tables.Count == 0) return BookingResult.Fail(T("No table fits {0} players for this game.", request.Players));
             var bookings = await BookingsOnAsync(db, tables, request.Date, changingBookingId, ct);
             // Tables are ordered smallest first, so big tables stay free for big groups.
             var table = tables.FirstOrDefault(t => IsFree(t.Id, start, end, bookings));
-            if (table is null) return BookingResult.Fail("Sorry, no table is free at that time any more. Please pick another time.");
+            if (table is null) return BookingResult.Fail(T("Sorry, no table is free at that time any more. Please pick another time."));
 
             var booking = existing ?? new Booking { UserId = request.UserId };
             booking.GameId = game.Id;
@@ -167,10 +170,10 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var settings = await GetSettingsAsync(db, ct);
         var booking = await db.Bookings.FirstOrDefaultAsync(b => b.Id == bookingId && b.UserId == userId, ct);
-        if (booking is null) return BookingResult.Fail("That booking was not found.");
-        if (!booking.IsActive) return BookingResult.Fail("That booking is already cancelled.");
+        if (booking is null) return BookingResult.Fail(T("That booking was not found."));
+        if (!booking.IsActive) return BookingResult.Fail(T("That booking is already cancelled."));
         if (!CanGuestChange(booking, settings))
-            return BookingResult.Fail($"Bookings can only be cancelled up to {settings.MinHoursBeforeCancel} hours before they start. Please contact the shop.");
+            return BookingResult.Fail(T("Bookings can only be cancelled up to {0} hours before they start. Please contact the shop.", settings.MinHoursBeforeCancel));
 
         booking.Status = BookingStatus.CancelledByGuest;
         booking.CancelledAtUtc = DateTime.UtcNow;
@@ -196,9 +199,9 @@ public sealed class BookingService(IDbContextFactory<ApplicationDbContext> dbFac
     private static async Task<BookingSettings> GetSettingsAsync(ApplicationDbContext db, CancellationToken ct) =>
         await db.BookingSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == BookingSettings.SingletonId, ct) ?? new BookingSettings();
 
-    private static Task<List<GamingTable>> SuitableTablesAsync(ApplicationDbContext db, TableType type, int players, CancellationToken ct) =>
-        db.GamingTables.AsNoTracking()
-            .Where(t => t.IsActive && t.Type == type && t.Capacity >= players)
+    private static Task<List<GamingTable>> SuitableTablesAsync(ApplicationDbContext db, int tableTypeId, int players, CancellationToken ct) =>
+        db.GamingTables.AsNoTracking().Include(t => t.TableType)
+            .Where(t => t.IsActive && t.TableTypeId == tableTypeId && t.TableType!.IsActive && t.Capacity >= players)
             .OrderBy(t => t.Capacity).ThenBy(t => t.Name)
             .ToListAsync(ct);
 

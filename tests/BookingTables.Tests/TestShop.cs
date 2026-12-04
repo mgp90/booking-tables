@@ -44,19 +44,19 @@ public sealed class TestShop : IDisposable
         return user.Id;
     }
 
-    public GamingTable AddTable(TableType type, int capacity = 4, string? name = null)
+    public GamingTable AddTable(int tableTypeId, int capacity = 4, string? name = null)
     {
         using var db = NewDb();
-        var table = new GamingTable { Name = name ?? $"{type} {Guid.NewGuid():N}"[..12], Type = type, Capacity = capacity };
+        var table = new GamingTable { Name = name ?? $"Table {Guid.NewGuid():N}"[..12], TableTypeId = tableTypeId, Capacity = capacity };
         db.GamingTables.Add(table);
         db.SaveChanges();
         return table;
     }
 
-    public Game AddGame(TableType type, int minutes = 60, int minPlayers = 1, int maxPlayers = 4)
+    public Game AddGame(int tableTypeId, int minutes = 60, int minPlayers = 1, int maxPlayers = 4)
     {
         using var db = NewDb();
-        var game = new Game { Name = $"Game {Guid.NewGuid():N}", RequiredTableType = type, DurationMinutes = minutes, MinPlayers = minPlayers, MaxPlayers = maxPlayers };
+        var game = new Game { Name = $"Game {Guid.NewGuid():N}", TableTypeId = tableTypeId, DurationMinutes = minutes, MinPlayers = minPlayers, MaxPlayers = maxPlayers };
         db.Games.Add(game);
         db.SaveChanges();
         return game;

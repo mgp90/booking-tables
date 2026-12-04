@@ -1,30 +1,30 @@
 @page "/my-bookings"
 
-<PageTitle>My bookings</PageTitle>
+<PageTitle>@T("My bookings")</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="mb-0">My bookings</h1>
-    <a href="book" class="btn btn-primary">Book a table</a>
+    <h1 class="mb-0">@T("My bookings")</h1>
+    <a href="book" class="btn btn-primary">@T("Book a table")</a>
 </div>
 
 <NoticeBar @bind-Value="notice" />
 
 @if (upcoming is null || past is null || settings is null)
 {
-    <p><em>Loading…</em></p>
+    <p><em>@T("Loading…")</em></p>
     return;
 }
 
-<h2 class="h5">Upcoming</h2>
+<h2 class="h5">@T("Upcoming")</h2>
 @if (upcoming.Count == 0)
 {
-    <p class="text-muted">You have no upcoming bookings.</p>
+    <p class="text-muted">@T("You have no upcoming bookings.")</p>
 }
 else
 {
     <p class="small text-muted">
-        You have @upcoming.Count of @settings.MaxActiveBookingsPerGuest allowed upcoming bookings.
-        You can cancel or change a booking up to @settings.MinHoursBeforeCancel hours before it starts.
+        @T("You have {0} of {1} allowed upcoming bookings.", upcoming.Count, settings.MaxActiveBookingsPerGuest)
+        @T("You can cancel or change a booking up to {0} hours before it starts.", settings.MinHoursBeforeCancel)
     </p>
     <div class="list-group mb-4" style="max-width: 48rem">
         @foreach (var b in upcoming)
@@ -34,19 +34,19 @@ else
                 <div class="d-flex flex-wrap justify-content-between gap-2">
                     <div>
                         <div class="fw-semibold">@b.Game?.Name</div>
-                        <div>@b.Date.ToString("dddd d MMMM") · @b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")</div>
-                        <div class="small text-muted">@b.Players players · @b.GamingTable?.Name (@b.GamingTable?.Type.Label())</div>
-                        @if (!string.IsNullOrWhiteSpace(b.Notes)) { <div class="small text-muted">Note: @b.Notes</div> }
+                        <div>@Date(b.Date, "dddd d MMMM") · @b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")</div>
+                        <div class="small text-muted">@T("{0} players", b.Players) · @b.GamingTable?.Name (@b.GamingTable?.TableType?.Label)</div>
+                        @if (!string.IsNullOrWhiteSpace(b.Notes)) { <div class="small text-muted">@T("Note: {0}", b.Notes)</div> }
                     </div>
                     <div class="text-nowrap align-self-center">
                         @if (canChange)
                         {
-                            <a class="btn btn-sm btn-outline-primary" href="@($"book?change={b.Id}")">Change</a>
-                            <button class="btn btn-sm btn-outline-danger" @onclick="() => Cancel(b)">Cancel</button>
+                            <a class="btn btn-sm btn-outline-primary" href="@($"book?change={b.Id}")">@T("Change")</a>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => Cancel(b)">@T("Cancel")</button>
                         }
                         else
                         {
-                            <span class="small text-muted">Too close to change.<br />Contact the shop.</span>
+                            <span class="small text-muted">@T("Too close to change.")<br />@T("Contact the shop.")</span>
                         }
                     </div>
                 </div>
@@ -57,18 +57,18 @@ else
 
 @if (past.Count > 0)
 {
-    <h2 class="h5 mt-4">Past and cancelled</h2>
+    <h2 class="h5 mt-4">@T("Past and cancelled")</h2>
     <ul class="list-group" style="max-width: 48rem">
         @foreach (var b in past)
         {
             <li class="list-group-item d-flex justify-content-between text-muted">
-                <span>@b.Date.ToString("d MMM yyyy") · @b.StartTime.ToString("HH:mm") · @b.Game?.Name</span>
+                <span>@Date(b.Date, "d MMM yyyy") · @b.StartTime.ToString("HH:mm") · @b.Game?.Name</span>
                 <span>
                     @switch (b.Status)
                     {
-                        case BookingStatus.CancelledByGuest: <span class="badge text-bg-secondary">Cancelled</span> break;
-                        case BookingStatus.CancelledByAdmin: <span class="badge text-bg-warning">Cancelled by the shop</span> break;
-                        default: <span class="badge text-bg-light">Played</span> break;
+                        case BookingStatus.CancelledByGuest: <span class="badge text-bg-secondary">@T("Cancelled")</span> break;
+                        case BookingStatus.CancelledByAdmin: <span class="badge text-bg-warning">@T("Cancelled by the shop")</span> break;
+                        default: <span class="badge text-bg-light">@T("Played")</span> break;
                     }
                 </span>
             </li>
@@ -96,7 +96,7 @@ else
     {
         await using var db = await DbFactory.CreateDbContextAsync();
         var all = await db.Bookings.AsNoTracking()
-            .Include(b => b.Game).Include(b => b.GamingTable)
+            .Include(b => b.Game).Include(b => b.GamingTable).ThenInclude(t => t!.TableType)
             .Where(b => b.UserId == userId)
             .ToListAsync();
 
@@ -109,10 +109,10 @@ else
 
     private async Task Cancel(Booking b)
     {
-        if (!await JS.InvokeAsync<bool>("confirm", $"Cancel {b.Game?.Name} on {b.Date:dddd d MMMM} at {b.StartTime:HH\\:mm}?")) return;
+        if (!await JS.InvokeAsync<bool>("confirm", T("Cancel {0} on {1} at {2}?", b.Game?.Name, Date(b.Date, "dddd d MMMM"), b.StartTime.ToString("HH:mm")))) return;
 
         var result = await Booking.CancelAsync(userId, b.Id);
-        notice = result.Succeeded ? Notice.Success("Booking cancelled.") : Notice.Error(result.Error!);
+        notice = result.Succeeded ? Notice.Success(T("Booking cancelled.")) : Notice.Error(result.Error!);
         await Load();
     }
 }

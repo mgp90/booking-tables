@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Localization;
+using BookingTables;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using BookingTables.Components;
@@ -36,6 +38,7 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<LocalizedIdentityErrorDescriber>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
@@ -65,6 +68,12 @@ else
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+// Language: the picker's cookie first, then the browser's language, else English.
+app.UseRequestLocalization(new RequestLocalizationOptions()
+    .SetDefaultCulture(Text.Cultures[0])
+    .AddSupportedCultures(Text.Cultures)
+    .AddSupportedUICultures(Text.Cultures));
+
 app.UseAntiforgery();
 
 app.MapStaticAssets();
@@ -74,4 +83,33 @@ app.MapRazorComponents<App>()
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
 
+// The language picker posts here: remember the language for a year, then go back to the page.
+app.MapGet("/culture/set", (string? culture, string? redirectUri, HttpContext context) =>
+{
+    if (culture is not null && Text.Cultures.Contains(culture))
+    {
+        context.Response.Cookies.Append(
+            CookieRequestCultureProvider.DefaultCookieName,
+            CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
+            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, SameSite = SameSiteMode.Lax });
+    }
+
+    return BackTo(redirectUri);
+});
+
+// The account Theme page posts here: remember the theme for a year, then go back.
+app.MapGet("/theme/set", (string? theme, string? redirectUri, HttpContext context) =>
+{
+    if (Themes.IsKnown(theme))
+    {
+        context.Response.Cookies.Append(Themes.CookieName, theme!,
+            new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, HttpOnly = true, SameSite = SameSiteMode.Lax });
+    }
+    return BackTo(redirectUri);
+});
+
 app.Run();
+
+// Only redirect within this site.
+static IResult BackTo(string? redirectUri) =>
+    Results.LocalRedirect(redirectUri is ['/', ..] && !redirectUri.StartsWith("//") && !redirectUri.StartsWith("/\\") ? redirectUri : "/");

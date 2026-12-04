@@ -1,0 +1,189 @@
+@page "/admin/table-types"
+
+<PageTitle>@T("Table types") · @T("Admin")</PageTitle>
+
+<h1>@T("Table types")</h1>
+<p class="text-muted">
+    @T("The kinds of tables in the shop. Every table has a type, and every game says which type it's played on.")
+</p>
+
+<NoticeBar @bind-Value="notice" />
+
+@if (types is null)
+{
+    <p><em>@T("Loading…")</em></p>
+}
+else if (types.Count == 0)
+{
+    <p>@T("No table types yet. Add the first one below.")</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr><th>@T("Type")</th><th>@T("Tables")</th><th>@T("Games")</th><th>@T("Status")</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var t in types)
+            {
+                <tr class="@(t.Type.IsActive ? "" : "text-muted")">
+                    <td>
+                        <div class="fw-semibold">@t.Type.Name</div>
+                        @if (!string.IsNullOrWhiteSpace(t.Type.Description))
+                        {
+                            <div class="small text-muted">@t.Type.Description</div>
+                        }
+                    </td>
+                    <td>@t.Tables</td>
+                    <td>@t.Games</td>
+                    <td>
+                        @if (t.Type.IsActive) { <span class="badge text-bg-success">@T("Active")</span> }
+                        else { <span class="badge text-bg-secondary">@T("Hidden")</span> }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => Edit(t.Type)">@T("Edit")</button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleActive(t.Type)">@(t.Type.IsActive ? T("Hide") : T("Show"))</button>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => Delete(t)">@T("Remove")</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="small text-muted">
+        @T("Hiding a type stops guests booking its tables and games, and it can't be picked for new tables or games. Nothing is deleted.")
+        @T("A type can only be removed once no table or game uses it.")
+    </p>
+}
+
+<div class="card mt-4" style="max-width: 32rem">
+    <div class="card-body">
+        <h2 class="h5 card-title">@(editing.Id == 0 ? T("Add a table type") : T("Edit {0}", originalName))</h2>
+        <EditForm Model="editing" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <div class="mb-3">
+                <label class="form-label" for="name">@T("Name")</label>
+                <InputText id="name" class="form-control" @bind-Value="editing.Name" placeholder="@T("e.g. High")" />
+                <ValidationMessage For="() => editing.Name" class="text-danger" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="description">@T("Description") <span class="text-muted">@T("(optional, shown to guests)")</span></label>
+                <InputText id="description" class="form-control" @bind-Value="editing.Description" placeholder="@T("e.g. standing")" />
+                <ValidationMessage For="() => editing.Description" class="text-danger" />
+            </div>
+            <div class="form-check mb-3">
+                <InputCheckbox id="active" class="form-check-input" @bind-Value="editing.IsActive" />
+                <label class="form-check-label" for="active">@T("Active (its tables and games can be booked)")</label>
+            </div>
+            <button type="submit" class="btn btn-primary">@T("Save")</button>
+            @if (editing.Id != 0)
+            {
+                <button type="button" class="btn btn-link" @onclick="New">@T("Cancel")</button>
+            }
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private sealed record Row(TableType Type, int Tables, int Games);
+
+    private List<Row>? types;
+    private TableType editing = NewType();
+    private string originalName = "";
+    private Notice? notice;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private async Task Load()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        types = (await db.TableTypes
+                .Select(t => new { Type = t, Tables = t.Tables.Count, Games = t.Games.Count })
+                .ToListAsync())
+            .OrderBy(x => x.Type.Name)
+            .Select(x => new Row(x.Type, x.Tables, x.Games))
+            .ToList();
+    }
+
+    private static TableType NewType() => new() { IsActive = true };
+
+    private void New() => editing = NewType();
+
+    private void Edit(TableType t)
+    {
+        editing = new TableType { Id = t.Id, Name = t.Name, Description = t.Description, IsActive = t.IsActive };
+        originalName = t.Name;
+    }
+
+    private async Task Save()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var name = editing.Name.Trim();
+        if (await db.TableTypes.AnyAsync(t => t.Name == name && t.Id != editing.Id))
+        {
+            notice = Notice.Error(T("There is already a table type called “{0}”.", name));
+            return;
+        }
+
+        editing.Name = name;
+        editing.Description = string.IsNullOrWhiteSpace(editing.Description) ? null : editing.Description.Trim();
+        var isNew = editing.Id == 0;
+        if (isNew) db.TableTypes.Add(editing); else db.TableTypes.Update(editing);
+        await db.SaveChangesAsync();
+
+        notice = Notice.Success(isNew ? T("Table type “{0}” added.", name) : T("Table type “{0}” saved.", name));
+        if (!editing.IsActive) await WarnAboutUpcoming(db, editing);
+        New();
+        await Load();
+    }
+
+    private async Task ToggleActive(TableType t)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var entity = await db.TableTypes.FindAsync(t.Id);
+        if (entity is null) return;
+        entity.IsActive = !entity.IsActive;
+        await db.SaveChangesAsync();
+
+        notice = Notice.Success(entity.IsActive
+            ? T("“{0}” tables and games can be booked again.", entity.Name)
+            : T("“{0}” is hidden: its tables and games can't be booked. Existing bookings are kept.", entity.Name));
+        if (!entity.IsActive) await WarnAboutUpcoming(db, entity);
+        await Load();
+    }
+
+    private async Task Delete(Row row)
+    {
+        var t = row.Type;
+        if (row.Tables > 0 || row.Games > 0)
+        {
+            notice = Notice.Error(T("“{0}” is used by {1} table(s) and {2} game(s). Move them to another type or delete them first, or hide this type instead.", t.Name, row.Tables, row.Games));
+            return;
+        }
+        if (!await JS.InvokeAsync<bool>("confirm", T("Remove table type “{0}”?", t.Name))) return;
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        // Checked again here in case a table or game was given this type in the meantime.
+        if (await db.GamingTables.AnyAsync(x => x.TableTypeId == t.Id) || await db.Games.AnyAsync(x => x.TableTypeId == t.Id))
+        {
+            notice = Notice.Error(T("“{0}” is in use, so it can't be removed.", t.Name));
+            await Load();
+            return;
+        }
+
+        await db.TableTypes.Where(x => x.Id == t.Id).ExecuteDeleteAsync();
+        notice = Notice.Success(T("Table type “{0}” removed.", t.Name));
+        if (editing.Id == t.Id) New();
+        await Load();
+    }
+
+    private async Task WarnAboutUpcoming(ApplicationDbContext db, TableType type)
+    {
+        var today = DateOnly.FromDateTime(Clock.GetLocalNow().DateTime);
+        var upcoming = await db.Bookings.CountAsync(b =>
+            b.GamingTable!.TableTypeId == type.Id && b.Status == BookingStatus.Confirmed && b.Date >= today);
+        if (upcoming > 0)
+        {
+            notice = Notice.Warning(T("“{0}” is hidden but its tables still have {1} upcoming booking(s). Review them on the Bookings page.", type.Name, upcoming));
+        }
+    }
+}

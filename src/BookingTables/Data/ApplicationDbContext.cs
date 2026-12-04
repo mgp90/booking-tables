@@ -7,6 +7,7 @@ namespace BookingTables.Data;
 
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
+    public DbSet<TableType> TableTypes => Set<TableType>();
     public DbSet<GamingTable> GamingTables => Set<GamingTable>();
     public DbSet<Game> Games => Set<Game>();
     public DbSet<Booking> Bookings => Set<Booking>();
@@ -30,6 +31,18 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 CloseTime = new TimeOnly(22, 0),
             }));
         });
+
+        builder.Entity<TableType>(e =>
+        {
+            e.HasIndex(x => x.Name).IsUnique();
+            e.HasData(
+                new TableType { Id = TableType.HighId, Name = "High", Description = "standing" },
+                new TableType { Id = TableType.LowId, Name = "Low", Description = "seated" });
+        });
+
+        // A type can only be removed once no table or game uses it.
+        builder.Entity<GamingTable>().HasOne(x => x.TableType).WithMany(t => t.Tables).HasForeignKey(x => x.TableTypeId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<Game>().HasOne(x => x.TableType).WithMany(t => t.Games).HasForeignKey(x => x.TableTypeId).OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<SpecialDay>().HasIndex(x => x.Date).IsUnique();
 

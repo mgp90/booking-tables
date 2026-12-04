@@ -1,0 +1,54 @@
+@page "/Account/Manage/Theme"
+
+<PageTitle>@T("Theme")</PageTitle>
+
+<h3>@T("Theme")</h3>
+<p class="text-muted">@T("Choose how the app looks in this browser.")</p>
+
+@* A plain GET form: /theme/set saves the choice in a cookie and reloads this page with it. *@
+<form action="theme/set" method="get">
+    <input type="hidden" name="redirectUri" value="/Account/Manage/Theme" />
+    <fieldset>
+        <legend class="visually-hidden">@T("Theme")</legend>
+        <div class="row row-cols-2 row-cols-lg-3 g-3 mb-3">
+            @foreach (var (id, name) in Themes.All)
+            {
+                <div class="col">
+                    <label class="card h-100 @(id == current ? "border-primary border-2" : "")" for="theme-@id" style="cursor: pointer">
+                        @if (id == Themes.Automatic)
+                        {
+                            <span class="d-flex">
+                                <span class="theme-swatch flex-fill" data-theme="light" data-bs-theme="light"><span></span></span>
+                                <span class="theme-swatch flex-fill" data-theme="dark" data-bs-theme="dark"><span></span></span>
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="theme-swatch" data-theme="@id" data-bs-theme="@Themes.BootstrapMode(id)"><span></span></span>
+                        }
+                        <span class="card-body py-2">
+                            <span class="form-check mb-0">
+                                <input class="form-check-input" type="radio" name="theme" id="theme-@id" value="@id" checked="@(id == current)" />
+                                <span class="form-check-label">@T(name)</span>
+                            </span>
+                            @if (id == Themes.Automatic)
+                            {
+                                <span class="d-block small text-muted">@T("Light or dark, following your device.")</span>
+                            }
+                        </span>
+                    </label>
+                </div>
+            }
+        </div>
+    </fieldset>
+    <button type="submit" class="btn btn-primary">@T("Save")</button>
+</form>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private string current = Themes.Automatic;
+
+    protected override void OnInitialized() => current = Themes.Current(HttpContext);
+}
